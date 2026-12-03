@@ -249,7 +249,7 @@ test('本队上升、对手反超、同分并列和打星不占位', () => {
   assert.equal(undoSubmission(s).submissions.at(-1).time, 200)
 })
 
-test('全程明榜从开场显示题号，封榜时仍按已发生的提交排名', () => {
+test('公开练习从开场显示题号，封榜时仍按已发生的提交排名', () => {
   const open = { mode: 'open' }
   assert.equal(
     revealLayout(xm, scoreboard(xm, 0, open), 0, open.mode).hidden.length,
