@@ -488,9 +488,6 @@ footer {
 footer span {
   font-weight: 700;
 }
-footer a + a {
-  margin-left: 15px;
-}
 #message,
 #dialogError {
   background: #fff3d7;

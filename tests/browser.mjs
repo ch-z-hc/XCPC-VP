@@ -34,6 +34,21 @@ try {
     await page.waitForFunction(
       () => !document.querySelector('#openTeam').disabled,
     )
+    assert.equal(
+      await page
+        .locator('footer a')
+        .allTextContents()
+        .then((links) => links.join()),
+      'GitHub',
+    )
+    assert.equal(
+      await el('contest').locator('optgroup[label="ICPC"] option').count(),
+      13,
+    )
+    assert.equal(
+      await el('contest').locator('optgroup[label="CCPC"] option').count(),
+      11,
+    )
     assert.equal(await value('clock'), '00:00:00')
     assert.equal(await page.locator('#rows tr').count(), 25)
     assert.equal(await el('columns').locator('[title]').count(), 0)
@@ -161,6 +176,12 @@ try {
     await el('seek').focus()
     await el('seek').press('End')
     assert.equal(await value('clock'), '05:00:00')
+    await el('contest').selectOption('icpc2026preliminary-2')
+    await page.waitForFunction(() =>
+      document.querySelector('#rangeText').textContent.includes('2622'),
+    )
+    assert.ok(await el('freezeMark').isHidden())
+    assert.equal(await value('clock'), '00:00:00')
     assert.deepEqual(errors, [])
     console.log(
       `${width}px · 比赛切换、时钟、封榜、匿名列、本队、筛选、撤销、导入导出及恢复通过`,

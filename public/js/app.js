@@ -88,7 +88,7 @@ async function load(id) {
   let data
   try {
     data = await getJSON('./data/' + item.file)
-    const reference = catalog.find((entry) => entry.format === 'CCPC26')
+    const reference = catalog.find((entry) => entry.id === 'ccpc2026xiamen')
     if (!referenceReveal) {
       const raw =
         reference.id === item.id
@@ -117,10 +117,10 @@ async function load(id) {
   $('title').textContent = contest.title
   $('meta').textContent =
     `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
-  $('source').href = item.source
   $('seek').max = contest.duration
   const freezeAt = contest.duration - contest.freeze
   $('frozenBand').style.width = (100 * contest.freeze) / contest.duration + '%'
+  $('freezeMark').hidden = !contest.freeze
   $('freezeMark').textContent = formatTime(freezeAt).slice(0, 5) + ' 封榜'
   $('freezeMark').style.left = (100 * freezeAt) / contest.duration + '%'
   $('endMark').textContent = formatTime(contest.duration).slice(0, 5)
@@ -371,10 +371,17 @@ window.addEventListener('storage', (e) => {
 })
 try {
   catalog = await getJSON('./data/catalog.json')
-  options(
-    $('contest'),
-    catalog.map((x) => [x.id, x.label]),
-  )
+  for (const series of ['CCPC', 'ICPC']) {
+    const group = document.createElement('optgroup')
+    group.label = series
+    options(
+      group,
+      catalog
+        .filter((entry) => entry.id.startsWith(series.toLowerCase()))
+        .map((entry) => [entry.id, entry.label]),
+    )
+    $('contest').append(group)
+  }
   let selected
   try {
     selected = localStorage.getItem('xcpc-vp:selected')

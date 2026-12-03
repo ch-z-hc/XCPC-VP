@@ -14,13 +14,13 @@ import {
 
 const read = (file) =>
   readFileSync(new URL('../public/data/' + file, import.meta.url))
-const contests = JSON.parse(read('catalog.json')).map((entry) => {
-  const bytes = read(entry.file),
-    raw = JSON.parse(bytes)
-  const contest = parseContest(raw, entry.id)
+for (const entry of JSON.parse(read('catalog.json'))) {
   test(
     entry.label + ' 原件、终榜顺序、官方并列名次、秒级罚时及每一道题的首次 AC',
     () => {
+      const bytes = read(entry.file)
+      const raw = JSON.parse(bytes)
+      const contest = parseContest(raw, entry.id)
       assert.equal(
         createHash('sha256').update(bytes).digest('hex'),
         entry.sha256,
@@ -39,8 +39,10 @@ const contests = JSON.parse(read('catalog.json')).map((entry) => {
         assert.equal(actual.official, r.user.official !== false)
         if (r.user.official !== false) {
           officialCount++
-          const rounded =
-            entry.format === 'CCPC26' ? Math.floor(total / 60) : total
+          const cfg = raw.sorter.config
+          const rounded = Math[cfg.rankingTimeRounding ?? 'floor'](
+            total / seconds([1, cfg.rankingTimePrecision ?? 'ms']),
+          )
           const key = [solved, rounded].join('/')
           if (key !== previous) rank = officialCount
           previous = key
@@ -60,7 +62,12 @@ const contests = JSON.parse(read('catalog.json')).map((entry) => {
           if (accepted) assert.equal(actual.cells[j].wrong, s.tries - 1)
         })
       })
-      assert.equal(officialCount, entry.format === 'CCPC26' ? 300 : 401)
+      assert.equal(
+        officialCount,
+        raw.rows.filter((r) => r.user.official !== false).length,
+      )
+      if (entry.id === 'ccpc2026xiamen') assert.equal(officialCount, 300)
+      if (entry.id === 'icpc2026shenyang') assert.equal(officialCount, 401)
       assert.ok(
         scoreboard(contest, 0, {}).every(
           (r) =>
@@ -69,9 +76,10 @@ const contests = JSON.parse(read('catalog.json')).map((entry) => {
       )
     },
   )
-  return contest
-})
-const [xm, sy] = contests
+}
+const [xm, sy] = ['ccpc2026xiamen', 'icpc2026shenyang'].map((id) =>
+  parseContest(JSON.parse(read(id + '.srk.json')), id),
+)
 
 test('错误罚时、CE、首次 AC、未过和 AC 后提交', () => {
   const runs = ['CE', 'WA', 'TLE', 'MLE', 'RTE', 'PE', 'AC', 'WA', 'AC'].map(
