@@ -1,13 +1,22 @@
+@import url('./fonts/wenkai-extra.css');
+
 @font-face {
   font-family: 'Maple Latin';
   src: url('./fonts/maple-latin.woff2') format('woff2');
+  font-weight: 100 500;
+  unicode-range: U+0000-024F;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Maple Latin';
+  src: url('./fonts/maple-latin-bold.woff2') format('woff2');
+  font-weight: 600 900;
+  unicode-range: U+0000-024F;
   font-display: swap;
 }
 @font-face {
   font-family: 'VP WenKai';
-  src:
-    local('LXGW WenKai'),
-    url('./fonts/vp-text.woff2') format('woff2');
+  src: url('./fonts/wenkai-contests.woff2') format('woff2');
   font-display: swap;
 }
 :root {
@@ -15,9 +24,9 @@
   --muted: #606060;
   --line: #dedede;
   --blue: #1867c0;
-  --mono: 'Maple Latin', 'VP WenKai', ui-monospace, monospace;
-  font-family:
-    'Maple Latin', 'VP WenKai', 'LXGW WenKai', 'Microsoft YaHei', sans-serif;
+  --site-fonts: 'Maple Latin', 'VP WenKai', 'VP WenKai Extra';
+  --mono: var(--site-fonts), ui-monospace, monospace;
+  font-family: var(--site-fonts), 'LXGW WenKai', 'Microsoft YaHei', sans-serif;
   color: var(--ink);
   background: white;
 }

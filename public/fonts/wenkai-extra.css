@@ -1,0 +1,132 @@
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-00.woff2') format('woff2');
+  unicode-range: U+A1-24FF;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-01.woff2') format('woff2');
+  unicode-range: U+2500-355F;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-02.woff2') format('woff2');
+  unicode-range: U+3560-3D60;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-03.woff2') format('woff2');
+  unicode-range: U+3D61-4560;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-04.woff2') format('woff2');
+  unicode-range: U+4561-4D60;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-05.woff2') format('woff2');
+  unicode-range: U+4D61-57BE;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-06.woff2') format('woff2');
+  unicode-range: U+57BF-6188;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-07.woff2') format('woff2');
+  unicode-range: U+6189-6B2E;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-08.woff2') format('woff2');
+  unicode-range: U+6B2F-74DE;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-09.woff2') format('woff2');
+  unicode-range: U+74DF-7DD3;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-10.woff2') format('woff2');
+  unicode-range: U+7DD4-872E;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-11.woff2') format('woff2');
+  unicode-range: U+872F-9043;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-12.woff2') format('woff2');
+  unicode-range: U+9044-995B;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-13.woff2') format('woff2');
+  unicode-range: U+995C-AD7B;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-14.woff2') format('woff2');
+  unicode-range: U+AD7C-B57B;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-15.woff2') format('woff2');
+  unicode-range: U+B57C-BD7B;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-16.woff2') format('woff2');
+  unicode-range: U+BD7C-C57B;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-17.woff2') format('woff2');
+  unicode-range: U+C57C-CD7C;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-18.woff2') format('woff2');
+  unicode-range: U+CD7D-D57C;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-19.woff2') format('woff2');
+  unicode-range: U+D57D-21F3E;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-20.woff2') format('woff2');
+  unicode-range: U+21F3F-2D546;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Extra';
+  src: url('./wenkai-extra-21.woff2') format('woff2');
+  unicode-range: U+2D613-FFFFD;
+  font-display: swap;
+}

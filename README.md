@@ -55,4 +55,4 @@ npm run test:browser
 
 SRK 来自 algoUX RankLand，保留原始字节。比赛目录记录了下载地址及 SHA-256，运行 `npm run data` 可重新下载。数据使用 AGPL-3.0，完整许可位于 public/data/LICENSE。[厦门原榜](https://rl.algoux.cn/ranklist/ccpc2026xiamen) · [沈阳原榜](https://rl.algoux.cn/ranklist/icpc2026shenyang) · [上游数据使用说明](https://github.com/algoux/srk-collection#使用本数据)
 
-界面采用主站的 Maple Mono 与霞鹜文楷搭配，字体以 WOFF2 子集自托管，许可随附于 `public/fonts/`。
+界面的英文和数字使用 Maple Mono，中文使用霞鹜文楷。页面与内置比赛用字共用一个 WOFF2 字体文件，新比赛和自定义队名用到的其余字形按需加载。字体许可见 `public/fonts/`。更新比赛数据后，可运行 `python3 scripts/build-wenkai.py /path/to/LXGWWenKai-Regular.ttf` 重新分片（使用霞鹜文楷 1.530，需安装 fontTools 和 Brotli）。

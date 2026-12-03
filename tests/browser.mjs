@@ -94,7 +94,8 @@ try {
     assert.equal(await el('columns').locator('th').nth(5).innerText(), 'B')
     await click('openTeam')
     await el('teamName').fill('浏览器测试队')
-    await el('university').fill('测试学校')
+    const schoolName = '宁波市镇海中学龘'
+    await el('university').fill(schoolName)
     await el('teamForm').getByRole('button').click()
     for (const result of ['WA', 'AC', 'WA']) {
       await el('problem').fill('A')
@@ -109,7 +110,30 @@ try {
     await page.getByRole('button', { name: '关闭', exact: true }).click()
     await el('search').fill('浏览器测试队')
     assert.equal(await page.locator('#rows tr.own').count(), 1)
-    await el('school').selectOption('测试学校')
+    const schoolSelector =
+      width === 390 ? '.own .mobile-school' : '.own .school-cell'
+    await page.locator(schoolSelector).scrollIntoViewIfNeeded()
+    await page.evaluate(() => document.fonts.ready)
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('DOM.enable')
+    await cdp.send('CSS.enable')
+    const { root } = await cdp.send('DOM.getDocument')
+    const { nodeId } = await cdp.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector: schoolSelector,
+    })
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+    assert.equal(
+      fonts.reduce((sum, font) => sum + font.glyphCount, 0),
+      schoolName.length,
+    )
+    assert.ok(
+      fonts.every(
+        (font) => font.isCustomFont && font.postScriptName === 'LXGWWenKai-Regular',
+      ),
+    )
+    await cdp.detach()
+    await el('school').selectOption(schoolName)
     await el('kind').selectOption('guest')
     assert.equal(await value('rangeText'), '共 0 支')
     await click('locate')
