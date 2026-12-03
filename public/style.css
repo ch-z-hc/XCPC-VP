@@ -455,12 +455,24 @@ th[title] {
   cursor: help;
 }
 .board-foot {
+  flex-wrap: wrap;
   padding: 10px 14px;
   justify-content: space-between;
 }
 .board-foot > div,
 .legend {
   gap: 14px;
+}
+.board-foot > div {
+  margin-left: auto;
+}
+.page-jump {
+  white-space: nowrap;
+}
+.page-jump input {
+  width: 4ch;
+  padding: 5px 2px;
+  text-align: center;
 }
 .board-foot button {
   padding: 5px 8px;

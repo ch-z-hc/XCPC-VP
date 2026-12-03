@@ -112,7 +112,10 @@ export class ScoreboardView {
     $('rangeText').textContent = list.length
       ? `第 ${start + 1}–${Math.min(start + pageSize, list.length)} 支，共 ${list.length} 支`
       : '共 0 支'
-    $('pageNumber').textContent = this.page + 1 + ' / ' + pages
+    const pageInput = $('pageNumber')
+    if (document.activeElement !== pageInput) pageInput.value = this.page + 1
+    pageInput.disabled = pages === 1
+    $('pageCount').textContent = pages
     $('prev').disabled = !this.page
     $('next').disabled = this.page + 1 >= pages
   }

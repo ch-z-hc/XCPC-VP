@@ -130,9 +130,13 @@
           <div class="board-foot">
             <span id="rangeText"></span>
             <div>
-              <button id="prev" aria-label="上一页">上一页</button
-              ><span id="pageNumber"></span
-              ><button id="next" aria-label="下一页">下一页</button>
+              <button id="prev" aria-label="上一页">上一页</button>
+              <label class="page-jump">
+                <input id="pageNumber" aria-label="跳转到页码" title="输入页码后按回车跳转"
+                  type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" disabled />
+                / <span id="pageCount"></span>
+              </label>
+              <button id="next" aria-label="下一页">下一页</button>
             </div>
           </div>
         </div>

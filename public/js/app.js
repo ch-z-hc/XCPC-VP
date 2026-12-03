@@ -272,6 +272,19 @@ for (const id of ['search', 'school', 'kind'])
     view.page = 0
     draw()
   })
+on('pageNumber', 'focus', (e) => e.target.select())
+on('pageNumber', 'keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    e.target.blur()
+  }
+})
+on('pageNumber', 'blur', (e) => {
+  const text = e.target.value.trim()
+  if (/^[0-9]+$/.test(text)) view.page = Number(text) - 1
+  draw()
+  e.target.value = view.page + 1
+})
 on('prev', 'click', () => {
   view.page--
   draw()
