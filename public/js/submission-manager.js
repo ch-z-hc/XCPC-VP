@@ -3,8 +3,8 @@ export function makeTeam(name, school, members) {
   const fields = [name, school, members].map((v) =>
     typeof v === 'string' ? v.trim() : '',
   )
-  if (!fields[0] || !fields[1] || fields.some((v) => v.length > 160))
-    throw new Error('请填写队名和学校，每项至多 160 字。')
+  if (!fields[0] || fields.some((v) => v.length > 160))
+    throw new Error('存档中的队伍资料无效。')
   return {
     id: '@vp',
     name: fields[0],
@@ -38,12 +38,15 @@ export function validateSubmission(entry, contest) {
 }
 
 export function recordSubmission(state, contest, problem, result, time) {
-  if (!state.team) throw new Error('请先创建 VP 队伍。')
   const entry = validateSubmission(
     { id: crypto.randomUUID(), problem, result, time },
     contest,
   )
-  return { ...state, submissions: [...state.submissions, entry] }
+  return {
+    ...state,
+    team: state.team ?? makeTeam('我的 VP 队伍', '', ''),
+    submissions: [...state.submissions, entry],
+  }
 }
 export const undoSubmission = (state) => ({
   ...state,

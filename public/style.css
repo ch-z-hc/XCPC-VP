@@ -96,7 +96,6 @@ footer,
 .legend > span,
 .dialog-head,
 .history-head,
-.my-card,
 .section-head {
   display: flex;
   align-items: center;
@@ -321,7 +320,6 @@ h3 {
 .section-head #stats,
 .legend,
 .board-foot,
-#mySchool,
 #myScore {
   font-size: 0.875rem;
   color: var(--muted);
@@ -519,8 +517,7 @@ dialog::backdrop {
   background: #10263a80;
 }
 .dialog-head,
-.history-head,
-.my-card {
+.history-head {
   justify-content: space-between;
   gap: 12px;
 }
@@ -530,15 +527,6 @@ dialog::backdrop {
 .close {
   font-size: 1.4rem;
   padding: 0 8px;
-}
-dialog form {
-  display: grid;
-  gap: 12px;
-}
-dialog label {
-  display: grid;
-  gap: 5px;
-  font-size: 0.875rem;
 }
 #subForm {
   display: grid;

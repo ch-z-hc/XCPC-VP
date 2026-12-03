@@ -46,7 +46,7 @@
               <option value="open">公开练习</option>
             </select></label
           >
-          <button id="openTeam" class="accent" disabled>创建 VP 队伍</button>
+          <button id="openTeam" class="accent" disabled>录入本队提交</button>
         </div>
       </section>
       <section class="clock-panel" aria-label="VP 比赛时钟">
@@ -160,45 +160,29 @@
     <input type="file" id="file" accept=".json,application/json" hidden />
     <dialog id="teamDialog" aria-labelledby="teamTitle">
       <div class="dialog-head">
-        <h2 id="teamTitle">我的 VP 队伍</h2>
+        <h2 id="teamTitle">录入本队提交</h2>
         <button class="close" aria-label="关闭">×</button>
       </div>
-      <form id="teamForm">
-        <label>队伍名称<input id="teamName" maxlength="160" required /></label
-        ><label>学校<input id="university" maxlength="160" required /></label
-        ><label>队员名称（选填）<input id="members" maxlength="160" /></label
-        ><button class="accent">保存队伍</button>
-      </form>
-      <div id="teamPanel" hidden>
-        <div class="my-card">
-          <div>
-            <strong id="myName"></strong>
-            <div id="mySchool"></div>
-          </div>
-          <button id="edit">编辑</button>
+      <div id="myScore"></div>
+      <div id="subForm">
+        <div id="known" role="group" aria-label="选择题号"></div>
+        <input id="problem" aria-label="题面上的题号" autocomplete="off"
+          autocapitalize="characters" placeholder="匿名题：输入题面上的题号" />
+        <details id="customTime">
+          <summary>指定比赛时刻</summary>
+          <input id="subTime" aria-label="比赛时刻" maxlength="8" placeholder="HH:MM:SS" />
+        </details>
+        <div class="quick-results">
+          <button value="AC" class="ac">AC</button>
+          <button value="WA" class="wa">WA</button>
+          <select id="verdict" aria-label="录入其他判定"></select>
         </div>
-        <div id="myScore"></div>
-        <h3>录入提交</h3>
-        <div id="subForm">
-          <div id="known" role="group" aria-label="选择题号"></div>
-          <input id="problem" aria-label="题面上的题号" autocomplete="off"
-            autocapitalize="characters" placeholder="匿名题：输入题面上的题号" />
-          <details id="customTime">
-            <summary>指定比赛时刻</summary>
-            <input id="subTime" aria-label="比赛时刻" maxlength="8" placeholder="HH:MM:SS" />
-          </details>
-          <div class="quick-results">
-            <button value="AC" class="ac">AC</button>
-            <button value="WA" class="wa">WA</button>
-            <select id="verdict" aria-label="录入其他判定"></select>
-          </div>
-        </div>
-        <div class="history-head">
-          <h3>提交历史</h3>
-          <button id="undo">撤销最近录入</button>
-        </div>
-        <ol id="history"></ol>
       </div>
+      <div class="history-head">
+        <h3>提交历史</h3>
+        <button id="undo">撤销最近录入</button>
+      </div>
+      <ol id="history"></ol>
       <p id="dialogError" role="status" hidden></p>
     </dialog>
     <script type="module" src="./js/app.js"></script>
