@@ -48,7 +48,16 @@ export function recordSubmission(state, contest, problem, result, time) {
     submissions: [...state.submissions, entry],
   }
 }
-export const undoSubmission = (state) => ({
-  ...state,
-  submissions: state.submissions.slice(0, -1),
-})
+export function editSubmission(state, contest, entry) {
+  const updated = validateSubmission(entry, contest)
+  if (!state.submissions.some((s) => s.id === updated.id))
+    throw new Error('这条提交已被删除。')
+  return {
+    ...state,
+    submissions: state.submissions.map((s) => s.id === updated.id ? updated : s),
+  }
+}
+
+export function deleteSubmission(state, id) {
+  return { ...state, submissions: state.submissions.filter((s) => s.id !== id) }
+}

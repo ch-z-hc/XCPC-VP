@@ -8,7 +8,7 @@
 
 1. 选比赛和赛制。ICPC 赛制从开场显示全部题号，CCPC 赛制按通过队数揭晓，两者均沿用原赛封榜设置。选「公开练习」后，从开场显示所有题号，每笔提交在其比赛时刻公开判定并更新排名。默认沿用原赛模式，比赛中可随时切换。
 2. 从零开始计时，可以暂停、变速、拖动进度条或输入比赛时刻跳转。运行中的时钟在关闭页面期间继续走时，暂停状态会保留。
-3. 点击「录入本队提交」。点选题号（匿名题手输题号），再点 AC、WA 或选择其他判定，即按当前时刻录入。首次提交会自动以「我的 VP 队伍」加入榜单。补录或预填时，先展开「指定比赛时刻」。倒带时仅计算当时已有的提交；完整录入历史及撤销入口在队伍面板。
+3. 点击「录入本队提交」。点选题号（匿名题手输题号），再点 AC、WA 或选择其他判定，即按当前时刻录入。首次提交会自动以「我的 VP 队伍」加入榜单。补录或预填时，先展开「指定比赛时刻」。倒带时仅计算当时已有的提交；在提交历史中可逐条修改题号、时刻和判定，也可删除记录。
 4. 「存档」可以导出、导入和重置本场 VP。导出文件在导出时刻暂停，导入采用整场替换。每场比赛单独保存在浏览器本地。可用存档迁移设备，目前支持单队 VP，没有多人实时房间。
 
 ## 比赛规则
@@ -45,7 +45,7 @@ npm run test:browser
 | public/index.html、public/style.css                                | 桌面与手机榜单、比赛时钟、队伍面板             |
 | public/js/contest-parser.js、contest-clock.js                      | SRK 解析、时间换算、时钟命令                   |
 | public/js/scoreboard-engine.js、reveal-engine.js、freeze-engine.js | 独立计分、排名、匿名与封榜                     |
-| public/js/submission-manager.js、persistence.js                    | 本队提交、撤销、导入验证与去重                 |
+| public/js/submission-manager.js、persistence.js                    | 本队提交的增删改、导入验证与去重                 |
 | public/js/scoreboard-view.js、app.js                               | 榜单矩阵、分页、交互与本地自动保存             |
 | public/data/                                                       | 原始 SRK、比赛目录与数据许可               |
 | scripts/fetch-data.mjs                                             | 从目录中的 RankLand 地址重新下载并核对 SHA-256 |

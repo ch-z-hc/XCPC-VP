@@ -102,7 +102,7 @@ try {
     await problemButton('B').click()
     await el('verdict').selectOption('TLE')
     assert.ok((await value('history')).includes('TLE'))
-    await click('undo')
+    await el('history').getByRole('button', { name: '删除' }).first().click()
     for (const result of ['WA', 'AC', 'WA']) {
       await el('problem').fill('A')
       await resultButton(result).click()
@@ -110,8 +110,15 @@ try {
     }
     assert.ok((await value('myScore')).includes('罚时 51 分钟'))
     assert.equal(await el('history').locator('li').count(), 3)
+    await el('history').getByRole('button', { name: '修改' }).last().click()
+    assert.equal(await el('editProblem').inputValue(), '')
+    await el('editResult').selectOption('CE')
+    await el('editTime').fill('00:20:00')
+    await el('editSubmission').getByRole('button', { name: '保存修改' }).click()
+    assert.ok((await value('myScore')).includes('罚时 31 分钟'))
+    assert.ok((await value('history')).includes('00:20:00'))
     assert.ok(!(await value('history')).includes(' A'))
-    await click('undo')
+    await el('history').getByRole('button', { name: '删除' }).first().click()
     await page.getByRole('button', { name: '关闭', exact: true }).click()
     await el('search').fill('我的 VP 队伍')
     assert.equal(await page.locator('#rows tr.own').count(), 1)
@@ -281,7 +288,7 @@ try {
     assert.equal(await value('clock'), '00:00:00')
     assert.deepEqual(errors, [])
     console.log(
-      `${width}px · 比赛切换、时钟、封榜、匿名列、本队、筛选、撤销、导入导出及恢复通过`,
+      `${width}px · 比赛切换、时钟、封榜、匿名列、本队、筛选、修改和删除、导入导出及恢复通过`,
     )
     await context.close()
   }

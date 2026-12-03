@@ -171,7 +171,7 @@
           autocapitalize="characters" placeholder="匿名题：输入题面上的题号" />
         <details id="customTime">
           <summary>指定比赛时刻</summary>
-          <input id="subTime" aria-label="比赛时刻" maxlength="8" placeholder="HH:MM:SS" />
+          <input id="subTime" class="contest-time" aria-label="比赛时刻" maxlength="8" placeholder="HH:MM:SS" />
         </details>
         <div class="quick-results">
           <button value="AC" class="ac">AC</button>
@@ -179,12 +179,22 @@
           <select id="verdict" aria-label="录入其他判定"></select>
         </div>
       </div>
-      <div class="history-head">
-        <h3>提交历史</h3>
-        <button id="undo">撤销最近录入</button>
-      </div>
+      <h3>提交历史</h3>
       <ol id="history"></ol>
       <p id="dialogError" role="status" hidden></p>
+    </dialog>
+    <dialog id="editDialog" aria-labelledby="editTitle">
+      <h2 id="editTitle">修改提交</h2>
+      <form id="editSubmission">
+        <label>题号<input id="editProblem" autocomplete="off" autocapitalize="characters" /></label>
+        <label>比赛时刻<input id="editTime" class="contest-time" required maxlength="8" placeholder="HH:MM:SS" /></label>
+        <label>判定结果<select id="editResult"></select></label>
+        <p id="editError" role="alert" hidden></p>
+        <div class="edit-actions">
+          <button type="button" id="cancelEdit">取消</button>
+          <button class="accent">保存修改</button>
+        </div>
+      </form>
     </dialog>
     <script type="module" src="./js/app.js"></script>
   </body>
