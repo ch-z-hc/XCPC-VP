@@ -1,0 +1,148 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+})
+try {
+  for (const width of [1440, 390]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+    })
+    const page = await context.newPage(),
+      errors = []
+    page.setDefaultTimeout(20000)
+    page.on('pageerror', (error) => {
+      errors.push(error.message)
+      console.error(error.message)
+    })
+    page.on('dialog', (d) => d.accept())
+    await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8080/')
+    const el = (id) => page.locator('#' + id)
+    const click = (id) => el(id).click()
+    const value = (id) => el(id).innerText()
+    const jump = async (text) => {
+      await el('jump').fill(text)
+      await el('jump').press('Enter')
+      await page.waitForFunction(
+        (t) => document.querySelector('#clock').textContent === t,
+        text,
+      )
+    }
+    await el('openTeam').waitFor({ state: 'visible' })
+    await page.waitForFunction(
+      () => !document.querySelector('#openTeam').disabled,
+    )
+    assert.equal(await value('clock'), '00:00:00')
+    assert.equal(await page.locator('#rows tr').count(), 25)
+    assert.equal(await el('columns').locator('[title]').count(), 0)
+    assert.ok(!(await el('columns').innerText()).includes('舞萌'))
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
+    await click('next')
+    assert.ok((await value('rangeText')).includes('26–50'))
+    await click('prev')
+    await click('play')
+    await page.getByRole('button', { name: '10×', exact: true }).click()
+    await page.waitForFunction(
+      () => document.querySelector('#clock').textContent >= '00:00:04',
+    )
+    await click('play')
+    const paused = await value('clock')
+    await page.reload()
+    await page.waitForFunction(
+      (t) => document.querySelector('#clock').textContent === t,
+      paused,
+    )
+    await jump('00:31:55')
+    assert.equal(await el('columns').locator('th').nth(5).innerText(), 'B')
+    await click('openTeam')
+    await el('teamName').fill('浏览器测试队')
+    await el('university').fill('测试学校')
+    await el('teamForm').getByRole('button').click()
+    for (const result of ['WA', 'AC', 'WA']) {
+      await el('problem').fill('A')
+      await el('verdict').selectOption(result)
+      await el('subForm').getByRole('button').click()
+    }
+    assert.equal(await el('known').locator('option').count(), 1)
+    assert.ok((await value('myScore')).includes('罚时 51 分钟'))
+    assert.equal(await el('history').locator('li').count(), 3)
+    assert.ok(!(await value('history')).includes(' A'))
+    await click('undo')
+    await page.getByRole('button', { name: '关闭', exact: true }).click()
+    await el('search').fill('浏览器测试队')
+    assert.equal(await page.locator('#rows tr.own').count(), 1)
+    await el('school').selectOption('测试学校')
+    await el('kind').selectOption('guest')
+    assert.equal(await value('rangeText'), '共 0 支')
+    await click('locate')
+    assert.equal(await page.locator('#rows tr.own').count(), 1)
+    await jump('04:00:00')
+    assert.equal(await value('phase'), '封榜中')
+    const frozen = await value('rows')
+    await jump('04:59:59')
+    assert.equal(await value('rows'), frozen)
+    await click('openTeam')
+    await el('problem').fill('M')
+    await el('verdict').selectOption('AC')
+    await el('subTime').fill('04:28:00')
+    await el('subForm').getByRole('button').click()
+    await page.getByRole('button', { name: '关闭', exact: true }).click()
+    await click('locate')
+    assert.equal(await page.locator('.own .solved').innerText(), '2')
+    await jump('05:00:00')
+    assert.equal(await el('columns').locator('th').last().innerText(), 'M')
+    assert.equal(await el('play').isDisabled(), true)
+    await page.locator('#archives summary').click()
+    const dl = page.waitForEvent('download')
+    await click('export')
+    const download = await dl
+    const content = await readFile(await download.path())
+    assert.equal(JSON.parse(content).submissions.length, 3)
+    await page.locator('#archives summary').click()
+    await click('reset')
+    assert.equal(await value('clock'), '00:00:00')
+    for (let n = 0; n < 2; n++) {
+      await el('file').setInputFiles({
+        name: 'vp.json',
+        mimeType: 'application/json',
+        buffer: content,
+      })
+      await page.waitForFunction(
+        () => document.querySelector('#clock').textContent === '05:00:00',
+      )
+    }
+    await click('openTeam')
+    assert.equal(await el('history').locator('li').count(), 3)
+    await page.getByRole('button', { name: '关闭', exact: true }).click()
+    await el('contest').selectOption('icpc2026shenyang')
+    await page
+      .waitForFunction(() =>
+        document.querySelector('#rangeText').textContent.includes('416'),
+      )
+      .catch(async (error) => {
+        console.error(
+          await value('message'),
+          await value('title'),
+          await value('rangeText'),
+        )
+        throw error
+      })
+    assert.equal(await el('columns').locator('th').last().innerText(), 'M')
+    await el('seek').focus()
+    await el('seek').press('End')
+    assert.equal(await value('clock'), '05:00:00')
+    assert.deepEqual(errors, [])
+    console.log(
+      `${width}px · 比赛切换、时钟、封榜、匿名列、本队、筛选、撤销、导入导出及恢复通过`,
+    )
+    await context.close()
+  }
+} finally {
+  await browser.close()
+}

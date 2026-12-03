@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#142841" />
+    <title>XCPC VP · 实时榜单</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="./"
+          ><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>XCPC
+          <em>VP</em></a
+        >
+        <nav>
+          <a class="active" href="#standings">实时榜单</a
+          ><button id="teamNav">我的队伍</button>
+        </nav>
+        <div class="top-end">
+          <select id="contest" aria-label="切换比赛"></select>
+          <details id="archives">
+            <summary>存档</summary>
+            <div class="menu">
+              <button id="export">导出 VP 存档</button
+              ><button id="import">导入 VP 存档</button
+              ><button id="reset">重置当前 VP</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <div class="event-id">
+            <span id="format">CCPC</span><span id="date"></span>
+          </div>
+          <h1 id="title">正在载入比赛…</h1>
+          <p id="meta"></p>
+        </div>
+        <button id="openTeam" class="accent" disabled>创建 VP 队伍</button>
+      </section>
+      <section class="clock-panel" aria-label="VP 比赛时钟">
+        <div class="clock-main">
+          <div class="clock-label">
+            <span>比赛用时</span><span id="phase"></span>
+          </div>
+          <strong id="clock">00:00:00</strong>
+          <div class="remaining">剩余 <span id="left">--:--:--</span></div>
+        </div>
+        <div class="playback">
+          <div class="controls">
+            <button id="play" class="play" disabled>开始比赛</button>
+            <div
+              id="speeds"
+              class="speeds"
+              role="group"
+              aria-label="比赛倍速"
+            ></div>
+            <form id="jumpForm" class="jump">
+              <input
+                id="jump"
+                aria-label="跳转比赛时刻"
+                placeholder="HH:MM:SS"
+                maxlength="8"
+                required
+              /><button>跳转</button>
+            </form>
+          </div>
+          <div class="timeline">
+            <div class="track">
+              <div id="frozenBand"></div>
+              <div id="progress"></div>
+            </div>
+            <input
+              type="range"
+              min="0"
+              value="0"
+              step="1"
+              id="seek"
+              aria-label="比赛进度"
+            />
+          </div>
+          <div class="axis">
+            <span>00:00</span><span id="freezeMark"></span
+            ><span id="endMark"></span>
+          </div>
+        </div>
+      </section>
+      <div id="message" role="status" hidden></div>
+      <section id="standings">
+        <div class="section-head">
+          <h2>实时排行榜</h2>
+          <div id="stats"></div>
+        </div>
+        <div class="board">
+          <div class="toolbar">
+            <label class="search"
+              ><span aria-hidden="true">⌕</span
+              ><input
+                type="search"
+                id="search"
+                aria-label="搜索队伍"
+                placeholder="搜索队名、学校或队伍编号"
+            /></label>
+            <select id="school" aria-label="筛选学校">
+              <option value="">全部学校</option>
+            </select>
+            <select id="kind" aria-label="筛选队伍类型">
+              <option value="">全部队伍</option>
+              <option value="official">官方队伍</option>
+              <option value="guest">打星队伍</option>
+            </select>
+            <button id="locate" class="locate" disabled>定位本队</button>
+          </div>
+          <div id="matrix" tabindex="0" aria-label="榜单，可横向滚动">
+            <table>
+              <thead id="columns"></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="board-foot">
+            <span id="rangeText"></span>
+            <div>
+              <button id="prev" aria-label="上一页">上一页</button
+              ><span id="pageNumber"></span
+              ><button id="next" aria-label="下一页">下一页</button>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="little ac"></i>已通过</span
+          ><span><i class="little wa"></i>未通过</span
+          ><span><i class="little locked"></i>封榜保护</span
+          ><span>★ 打星队不占官方名次</span>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>XCPC VP</span>
+      <div>
+        <a id="source" target="_blank" rel="noreferrer">RankLand 比赛数据</a
+        ><a
+          href="https://github.com/ch-z-hc/XCPC-VP"
+          target="_blank"
+          rel="noreferrer"
+          >GitHub</a
+        >
+      </div>
+    </footer>
+    <input type="file" id="file" accept=".json,application/json" hidden />
+    <dialog id="teamDialog" aria-labelledby="teamTitle">
+      <div class="dialog-head">
+        <h2 id="teamTitle">我的 VP 队伍</h2>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <form id="teamForm">
+        <label>队伍名称<input id="teamName" maxlength="160" required /></label
+        ><label>学校<input id="university" maxlength="160" required /></label
+        ><label>队员名称（选填）<input id="members" maxlength="160" /></label
+        ><button class="accent">保存队伍</button>
+      </form>
+      <div id="teamPanel" hidden>
+        <div class="my-card">
+          <div>
+            <strong id="myName"></strong>
+            <div id="mySchool"></div>
+          </div>
+          <button id="edit">编辑</button>
+        </div>
+        <div id="myScore"></div>
+        <h3>录入提交</h3>
+        <form id="subForm">
+          <label
+            >题号<input
+              id="problem"
+              list="known"
+              required
+              autocomplete="off"
+              placeholder="输入题面上的题号" /><datalist id="known"></datalist
+          ></label>
+          <label>判题结果<select id="verdict"></select></label
+          ><label class="full"
+            >比赛时刻（留空使用当前时刻）<input
+              id="subTime"
+              maxlength="8"
+              placeholder="HH:MM:SS"
+          /></label>
+          <button class="accent full">记录提交</button>
+        </form>
+        <div class="history-head">
+          <h3>提交历史</h3>
+          <button id="undo">撤销最近录入</button>
+        </div>
+        <ol id="history"></ol>
+      </div>
+      <p id="dialogError" role="status" hidden></p>
+    </dialog>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

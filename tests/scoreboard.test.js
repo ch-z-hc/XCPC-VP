@@ -1,0 +1,194 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { parseContest, seconds } from '../public/js/contest-parser.js'
+import { isFrozen } from '../public/js/freeze-engine.js'
+import { scoreProblem, scoreboard } from '../public/js/scoreboard-engine.js'
+import { revealLayout, rowOrder } from '../public/js/reveal-engine.js'
+import {
+  makeTeam,
+  recordSubmission,
+  undoSubmission,
+} from '../public/js/submission-manager.js'
+
+const read = (file) =>
+  readFileSync(new URL('../public/data/' + file, import.meta.url))
+const contests = JSON.parse(read('catalog.json')).map((entry) => {
+  const bytes = read(entry.file),
+    raw = JSON.parse(bytes)
+  const contest = parseContest(raw, entry.id)
+  test(
+    entry.label + ' 原件、终榜顺序、官方并列名次、秒级罚时及每一道题的首次 AC',
+    () => {
+      assert.equal(
+        createHash('sha256').update(bytes).digest('hex'),
+        entry.sha256,
+      )
+      const final = scoreboard(contest, contest.duration, {})
+      let officialCount = 0,
+        previous,
+        rank
+      raw.rows.forEach((r, i) => {
+        const actual = final[i],
+          solved = r.score.value,
+          total = seconds(r.score.time)
+        assert.equal(actual.id, String(r.user.id))
+        assert.equal(actual.solved, solved)
+        assert.equal(actual.penalty, total)
+        assert.equal(actual.official, r.user.official !== false)
+        if (r.user.official !== false) {
+          officialCount++
+          const rounded =
+            entry.format === 'CCPC26' ? Math.floor(total / 60) : total
+          const key = [solved, rounded].join('/')
+          if (key !== previous) rank = officialCount
+          previous = key
+          assert.equal(actual.rank, rank)
+        } else assert.equal(actual.rank, null)
+        r.statuses.forEach((s, j) => {
+          const accepted = s.result === 'AC' || s.result === 'FB'
+          const first = (s.solutions ?? [])
+            .filter((e) => ['AC', 'FB'].includes(e.result))
+            .map((e) => seconds(e.time))
+          assert.equal(
+            actual.cells[j].accepted,
+            first.length ? Math.min(...first) : null,
+          )
+          if (accepted)
+            assert.equal(Math.floor(actual.cells[j].accepted), seconds(s.time))
+          if (accepted) assert.equal(actual.cells[j].wrong, s.tries - 1)
+        })
+      })
+      assert.equal(officialCount, entry.format === 'CCPC26' ? 300 : 401)
+      assert.ok(
+        scoreboard(contest, 0, {}).every(
+          (r) =>
+            !r.solved && !r.penalty && r.cells.every((c) => c.attempts === 0),
+        ),
+      )
+    },
+  )
+  return contest
+})
+const [xm, sy] = contests
+
+test('错误罚时、CE、首次 AC、未过和 AC 后提交', () => {
+  const runs = ['CE', 'WA', 'TLE', 'MLE', 'RTE', 'PE', 'AC', 'WA', 'AC'].map(
+    (result, i) => ({ result, time: i * 101 }),
+  )
+  const before = scoreProblem(runs, 505, xm)
+  assert.equal(before.penalty, 0)
+  assert.equal(before.attempts, 6)
+  assert.equal(before.wrong, 5)
+  const final = scoreProblem(runs, 808, xm)
+  assert.equal(final.accepted, 606)
+  assert.equal(final.attempts, 7)
+  assert.equal(final.penalty, 6606)
+  assert.equal(scoreProblem(runs, 808, sy).penalty, 6600)
+})
+
+test('RankLand 上游回放样点与揭晓边界', () => {
+  for (const [t, solves, labels] of [
+    [1914, 100, ''],
+    [1915, 101, 'B'],
+    [2496, 170, 'BL'],
+    [4469, 465, 'ABL'],
+    [8663, 844, 'ABJL'],
+    [13001, 1120, 'ABDJL'],
+    [14399, 1200, 'ABDJL'],
+  ]) {
+    const rows = scoreboard(xm, t, {})
+    assert.equal(
+      rows.reduce((n, r) => n + r.solved, 0),
+      solves,
+    )
+    assert.equal(
+      revealLayout(xm, rows, t)
+        .visible.map((i) => xm.problems[i].alias)
+        .join(''),
+      labels,
+    )
+  }
+  assert.equal(revealLayout(sy, scoreboard(sy, 0, {}), 0).hidden.length, 0)
+})
+test('匿名解题顺序与提交顺序，按原题序处理同秒', () => {
+  const cells = [
+    [null, 0, null],
+    [null, 3, 260],
+    [110, 2, 110],
+    [70, 1, 70],
+    [null, 1, 250],
+    [70, 1, 70],
+  ].map(([accepted, attempts, last]) => ({ accepted, attempts, last }))
+  assert.deepEqual(
+    rowOrder({ visible: [0], hidden: [1, 2, 3, 4, 5] }, cells),
+    [0, 3, 5, 2, 4, 1],
+  )
+})
+test('揭晓分母、打星过滤和取整', () => {
+  const rows = [
+    { official: true, solved: 1, cells: [{ attempts: 1, accepted: 80 }] },
+    { official: true, solved: 0, cells: [{ attempts: 1, accepted: null }] },
+    { official: true, solved: 0, cells: [{ attempts: 0, accepted: null }] },
+    { official: false, solved: 1, cells: [{ attempts: 1, accepted: 90 }] },
+  ]
+  function visible(denominator, rounding, includeOfficialOnly) {
+    const c = {
+      ...xm,
+      problems: [{}],
+      reveal: {
+        count: 50,
+        ratio: 0.6,
+        denominator,
+        rounding,
+        includeOfficialOnly,
+      },
+    }
+    return revealLayout(c, rows, 100).visible.length
+  }
+  assert.equal(visible('all', 'ceil', true), 0)
+  assert.equal(visible('submitted', 'floor', true), 1)
+  assert.equal(visible('scored', 'ceil', true), 1)
+  assert.equal(visible('submitted', 'ceil', false), 1)
+  assert.equal(visible('all', 'round', false), 1)
+})
+test('封榜边界、封榜中本队提交、结束时还原、倒带', () => {
+  const team = makeTeam('回放测试', '测试学校', '')
+  let session = { team, submissions: [] }
+  session = recordSubmission(session, xm, 0, 'AC', 14400)
+  assert.equal(isFrozen(xm, 14399), false)
+  assert.equal(isFrozen(xm, 14400), true)
+  const officialBefore = scoreboard(xm, 14399, {})
+  assert.deepEqual(scoreboard(xm, 17999, {}), officialBefore)
+  const at = scoreboard(xm, 14400, session)
+  assert.equal(at.find((r) => r.own).solved, 1)
+  assert.equal(scoreboard(xm, 14399, session).find((r) => r.own).solved, 0)
+  const boundary = [{ time: 14400, result: 'AC' }]
+  assert.equal(scoreProblem(boundary, 14400, xm).accepted, null)
+  assert.equal(scoreProblem(boundary, 18000, xm).accepted, 14400)
+  assert.equal(revealLayout(xm, at, 14400).visible.length, 5)
+  assert.equal(
+    revealLayout(xm, scoreboard(xm, 18000, {}), 18000).visible.length,
+    13,
+  )
+  assert.equal(isFrozen(xm, 18000), false)
+  assert.equal(undoSubmission(session).submissions.length, 0)
+})
+test('本队上升、对手反超、同分并列和打星不占位', () => {
+  const rivals = [true, false].map((official, i) => ({
+    id: String(i),
+    official,
+    sourceIndex: i,
+    runs: [[{ time: 30, result: 'AC' }], [{ time: 230, result: 'AC' }]],
+  }))
+  const c = { ...xm, teams: rivals, problems: [{}, {}] }
+  let s = { team: makeTeam('VP', '学校', ''), submissions: [] }
+  s = recordSubmission(s, c, 0, 'AC', 40)
+  s = recordSubmission(s, c, 1, 'AC', 200)
+  const rank = (t) => scoreboard(c, t, s).find((r) => r.own).rank
+  assert.deepEqual([rank(30), rank(40), rank(200), rank(230)], [2, 1, 1, 1])
+  s = recordSubmission(s, c, 1, 'WA', 100)
+  assert.equal(rank(230), 2)
+  assert.equal(undoSubmission(s).submissions.at(-1).time, 200)
+})

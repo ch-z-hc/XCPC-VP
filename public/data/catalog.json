@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ccpc2026xiamen",
+    "label": "CCPC 2026 厦门",
+    "format": "CCPC26",
+    "file": "ccpc2026xiamen.srk.json",
+    "url": "https://cdn.algoux.cn/rankland/file/117909606474412032/ccpc2026xiamen.srk.json",
+    "sha256": "2e99b8e72d9ed1474afee2156feaad5187669a505fd445d8fc855551ca498f54",
+    "source": "https://rl.algoux.cn/ranklist/ccpc2026xiamen"
+  },
+  {
+    "id": "icpc2026shenyang",
+    "label": "ICPC 2026 沈阳",
+    "format": "ICPC",
+    "file": "icpc2026shenyang.srk.json",
+    "url": "https://cdn.algoux.cn/rankland/file/115828904606003200/icpc2026shenyang.srk.json",
+    "sha256": "fc96436c1211250c298d8a802fa4ab67407f335cfb8004ee8fc9cec5643323b6",
+    "source": "https://rl.algoux.cn/ranklist/icpc2026shenyang"
+  }
+]
