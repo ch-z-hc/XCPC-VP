@@ -355,10 +355,8 @@ on('history', 'click', (e) => {
   const entry = state.submissions.find((s) => s.id === id)
   if (!entry) return
   if (e.target.value === 'delete') {
-    if (confirm(`删除 ${formatTime(entry.time)} 的这条 ${entry.result} 提交？`)) {
-      changed(deleteSubmission(state, id))
-      message('', $('dialogError'))
-    }
+    changed(deleteSubmission(state, id))
+    message('', $('dialogError'))
     return
   }
   const revealed = layout.visible.includes(entry.problem)
