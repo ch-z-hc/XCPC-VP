@@ -84,6 +84,26 @@ try {
     assert.equal(await page.locator('#rows tr.own').count(), 1)
     await jump('04:00:00')
     assert.equal(await value('phase'), '封榜中')
+    const ownScore = () =>
+      page
+        .locator('.own td')
+        .evaluateAll((cells) => cells.slice(0, 5).map((td) => td.textContent))
+    const beforeSwitch = await ownScore()
+    await el('mode').selectOption('icpc')
+    assert.equal(await el('columns').locator('th').last().innerText(), 'M')
+    assert.deepEqual(await ownScore(), beforeSwitch)
+    assert.equal(await value('clock'), '04:00:00')
+    assert.equal(await value('phase'), '封榜中')
+    await page.reload()
+    await page.waitForFunction(
+      () => document.querySelector('#clock').textContent === '04:00:00',
+    )
+    assert.equal(await el('mode').inputValue(), 'icpc')
+    await el('mode').selectOption('ccpc')
+    assert.ok(
+      (await el('columns').locator('th').last().innerText()).startsWith('?'),
+    )
+    await click('locate')
     const frozen = await value('rows')
     await jump('04:59:59')
     assert.equal(await value('rows'), frozen)
@@ -134,6 +154,10 @@ try {
         throw error
       })
     assert.equal(await el('columns').locator('th').last().innerText(), 'M')
+    assert.equal(await el('mode').inputValue(), 'icpc')
+    await el('mode').selectOption('ccpc')
+    assert.equal(await el('columns').locator('th').nth(5).innerText(), '?')
+    assert.equal(await el('columns').locator('[title]').count(), 0)
     await el('seek').focus()
     await el('seek').press('End')
     assert.equal(await value('clock'), '05:00:00')

@@ -1,4 +1,4 @@
-import { parseContest } from './contest-parser.js'
+import { parseContest, ccpcThreshold } from './contest-parser.js'
 import {
   changeClock,
   elapsed,
@@ -26,6 +26,7 @@ let catalog,
   frozen,
   snapshotKey,
   clockKey,
+  referenceReveal,
   request = 0,
   ownTimes = []
 const view = new ScoreboardView()
@@ -64,6 +65,7 @@ function setClock(patch) {
   tick()
 }
 function teamsChanged() {
+  $('mode').value = state.mode
   ownTimes = state.submissions.map((s) => s.time).sort((a, b) => a - b)
   snapshotKey = null
   const schools = new Set(contest.teams.map((r) => r.school))
@@ -86,12 +88,22 @@ async function load(id) {
   let data
   try {
     data = await getJSON('./data/' + item.file)
+    const reference = catalog.find((entry) => entry.format === 'CCPC26')
+    if (!referenceReveal) {
+      const raw =
+        reference.id === item.id
+          ? data
+          : await getJSON('./data/' + reference.file)
+      referenceReveal = ccpcThreshold(raw)
+      if (!referenceReveal) throw new Error('未找到 CCPC26 揭晓配置。')
+    }
   } catch (error) {
     if (version === request && contest) $('contest').value = contest.id
     throw error
   }
   if (version !== request) return
   contest = parseContest(data, item.id)
+  contest.referenceReveal = referenceReveal
   $('contest').value = item.id
   message('')
   state = newSession(contest)
@@ -103,10 +115,8 @@ async function load(id) {
     message('未能恢复本地存档，已打开比赛初始视图。')
   }
   $('title').textContent = contest.title
-  $('format').textContent = item.format
-  $('date').textContent = contest.startAt.slice(0, 10)
   $('meta').textContent =
-    `${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
+    `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
   $('source').href = item.source
   $('seek').max = contest.duration
   const freezeAt = contest.duration - contest.freeze
@@ -114,6 +124,7 @@ async function load(id) {
   $('freezeMark').textContent = formatTime(freezeAt).slice(0, 5) + ' 封榜'
   $('freezeMark').style.left = (100 * freezeAt) / contest.duration + '%'
   $('endMark').textContent = formatTime(contest.duration).slice(0, 5)
+  $('mode').disabled = false
   $('openTeam').disabled = false
   $('search').value = $('kind').value = $('school').value = $('jump').value = ''
   view.page = 0
@@ -169,10 +180,12 @@ function tick() {
   const key = [index, eventIndex(ownTimes, t), frozen, done].join('/')
   if (key !== snapshotKey) {
     rows = scoreboard(contest, t, state)
-    layout = revealLayout(contest, rows, t)
+    layout = revealLayout(contest, rows, t, state.mode)
     const solved = rows.reduce((n, r) => n + r.solved, 0)
     $('stats').textContent =
-      `通过 ${solved} 题次　·　已揭晓 ${layout.visible.length} / ${contest.problems.length} 题`
+      state.mode === 'ccpc'
+        ? `通过 ${solved} 题次 · 已揭晓 ${layout.visible.length} / ${contest.problems.length} 题`
+        : `通过 ${solved} 题次`
     draw(snapshotKey !== null)
     snapshotKey = key
     updateTeamPanel()
@@ -247,6 +260,7 @@ options(
   $('verdict'),
   verdicts.map((v) => [v, v]),
 )
+on('mode', 'change', () => changed({ ...state, mode: $('mode').value }))
 on('contest', 'change', () => load($('contest').value))
 on('play', 'click', () => setClock({ running: !state.clock.running }))
 on('seek', 'input', () => setClock({ seconds: Number($('seek').value) }))
@@ -272,7 +286,7 @@ on('locate', 'click', () => {
   draw()
   document.querySelector('.own')?.scrollIntoView({ block: 'center' })
 })
-for (const id of ['openTeam', 'teamNav']) on(id, 'click', showTeam)
+on('openTeam', 'click', showTeam)
 dialog.addEventListener('close', () => {
   $('known').replaceChildren()
   $('history').replaceChildren()

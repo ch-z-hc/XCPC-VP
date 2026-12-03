@@ -1,3 +1,4 @@
+import { nativeMode } from './reveal-engine.js'
 import { changeClock, freshClock, speeds } from './contest-clock.js'
 import { makeTeam, validateSubmission } from './submission-manager.js'
 
@@ -6,6 +7,7 @@ export function newSession(contest, now = Date.now()) {
   return {
     version: 1,
     contestId: contest.id,
+    mode: nativeMode(contest),
     clock: freshClock(now),
     team: null,
     submissions: [],
@@ -16,6 +18,9 @@ export function readSession(raw, contest) {
   const obj = JSON.parse(raw)
   if (obj?.version !== 1 || obj.contestId !== contest.id)
     throw new Error('存档版本或比赛不匹配。')
+  const mode = obj.mode === undefined ? nativeMode(contest) : obj.mode
+  if (!['icpc', 'ccpc'].includes(mode))
+    throw new Error('存档中的榜单赛制无效。')
   const c = obj.clock
   if (
     !c ||
@@ -47,6 +52,7 @@ export function readSession(raw, contest) {
   return {
     version: 1,
     contestId: contest.id,
+    mode,
     clock: {
       seconds: c.seconds,
       anchor: c.anchor,

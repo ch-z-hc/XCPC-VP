@@ -8,6 +8,11 @@ export const localText = (value) =>
   typeof value === 'string' ? value : (value?.fallback ?? '')
 const defaultExempt = ['AC', 'FB', '?', 'NOUT', 'CE', 'UKE', null]
 
+export const ccpcThreshold = (raw) =>
+  raw.sorter?.config?.extendedAlgorithms?.find(
+    (item) => item.algorithm === 'CCPC26',
+  )?.config.problemRevealAcceptedThreshold
+
 export function parseContest(raw, id) {
   if (raw.sorter?.algorithm !== 'ICPC') throw new Error('仅支持 ICPC 排序器。')
   const cfg = raw.sorter.config ?? {}
@@ -56,7 +61,6 @@ export function parseContest(raw, id) {
       rankUnit: units[cfg.rankingTimePrecision ?? 'ms'],
       rankRound: Math[cfg.rankingTimeRounding ?? 'floor'],
     },
-    reveal: cfg.extendedAlgorithms?.find((item) => item.algorithm === 'CCPC26')
-      ?.config.problemRevealAcceptedThreshold,
+    reveal: ccpcThreshold(raw),
   }
 }

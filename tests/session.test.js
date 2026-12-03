@@ -48,3 +48,20 @@ test('存档导入原子替换、相同 ID 去重、冲突与跨场存档拒绝'
   )
   assert.throws(() => recordSubmission(loaded, contest, 1, 'AC', 100))
 })
+
+test('自选赛制随存档恢复，旧存档沿用原赛规则', () => {
+  for (const [native, reveal] of [
+    ['ccpc', { count: 50 }],
+    ['icpc', undefined],
+  ]) {
+    const c = { ...contest, reveal }
+    const state = newSession(c)
+    assert.equal(state.mode, native)
+    delete state.mode
+    assert.equal(readSession(JSON.stringify(state), c).mode, native)
+    state.mode = native === 'icpc' ? 'ccpc' : 'icpc'
+    assert.equal(readSession(archive(state, c.duration), c).mode, state.mode)
+    state.mode = 'unknown'
+    assert.throws(() => readSession(JSON.stringify(state), c))
+  }
+})

@@ -3,23 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#142841" />
+    <meta name="theme-color" content="#ffffff" />
     <title>XCPC VP · 实时榜单</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <header class="top">
       <div class="top-inner">
-        <a class="brand" href="./"
-          ><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i>XCPC
-          <em>VP</em></a
+        <a class="brand" href="https://chzhc.cn/" aria-label="返回 chzhc 主站"
+          ><img src="./site-logo.svg" alt="chzhc" width="36" height="36" /></a
         >
-        <nav>
-          <a class="active" href="#standings">实时榜单</a
-          ><button id="teamNav">我的队伍</button>
+        <nav aria-label="项目导航">
+          <a href="https://chzhc.cn/projects/">Projects</a
+          ><a class="active" href="./" aria-current="page">XCPC VP</a>
         </nav>
         <div class="top-end">
-          <select id="contest" aria-label="切换比赛"></select>
           <details id="archives">
             <summary>存档</summary>
             <div class="menu">
@@ -34,13 +32,21 @@
     <main>
       <section class="intro">
         <div>
-          <div class="event-id">
-            <span id="format">CCPC</span><span id="date"></span>
-          </div>
           <h1 id="title">正在载入比赛…</h1>
           <p id="meta"></p>
         </div>
-        <button id="openTeam" class="accent" disabled>创建 VP 队伍</button>
+        <div class="settings">
+          <label
+            >比赛<select id="contest" aria-label="切换比赛"></select
+          ></label>
+          <label
+            >赛制<select id="mode" aria-label="切换榜单赛制" disabled>
+              <option value="icpc">ICPC 明榜</option>
+              <option value="ccpc">CCPC 匿名榜</option>
+            </select></label
+          >
+          <button id="openTeam" class="accent" disabled>创建 VP 队伍</button>
+        </div>
       </section>
       <section class="clock-panel" aria-label="VP 比赛时钟">
         <div class="clock-main">
@@ -98,7 +104,6 @@
         <div class="board">
           <div class="toolbar">
             <label class="search"
-              ><span aria-hidden="true">⌕</span
               ><input
                 type="search"
                 id="search"

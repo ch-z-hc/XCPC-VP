@@ -1,5 +1,8 @@
-export function revealLayout(contest, rows, time) {
-  const threshold = contest.reveal
+export const nativeMode = (contest) => (contest.reveal ? 'ccpc' : 'icpc')
+
+export function revealLayout(contest, rows, time, mode = nativeMode(contest)) {
+  const threshold =
+    mode === 'ccpc' ? (contest.reveal ?? contest.referenceReveal) : null
   const visible = [],
     hidden = []
   const eligible = threshold?.includeOfficialOnly
