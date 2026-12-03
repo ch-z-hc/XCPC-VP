@@ -550,14 +550,41 @@ dialog label {
   font-size: 0.875rem;
 }
 #subForm {
-  grid-template-columns: 1fr 1fr;
+  display: grid;
+  gap: 10px;
   margin: 10px 0 18px;
 }
-#subForm input {
-  min-width: 0;
+#known {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
-.full {
-  grid-column: 1/-1;
+#known button {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+}
+#known button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+#customTime summary {
+  width: fit-content;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#customTime input {
+  margin-top: 6px;
+  width: 10ch;
+}
+.quick-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+}
+.quick-results button,
+.quick-results select {
+  min-height: 2.5rem;
 }
 #myScore {
   margin: 7px 0 15px;

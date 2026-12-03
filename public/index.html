@@ -180,24 +180,20 @@
         </div>
         <div id="myScore"></div>
         <h3>录入提交</h3>
-        <form id="subForm">
-          <label
-            >题号<input
-              id="problem"
-              list="known"
-              required
-              autocomplete="off"
-              placeholder="输入题面上的题号" /><datalist id="known"></datalist
-          ></label>
-          <label>判题结果<select id="verdict"></select></label
-          ><label class="full"
-            >比赛时刻（留空使用当前时刻）<input
-              id="subTime"
-              maxlength="8"
-              placeholder="HH:MM:SS"
-          /></label>
-          <button class="accent full">记录提交</button>
-        </form>
+        <div id="subForm">
+          <div id="known" role="group" aria-label="选择题号"></div>
+          <input id="problem" aria-label="题面上的题号" autocomplete="off"
+            autocapitalize="characters" placeholder="匿名题：输入题面上的题号" />
+          <details id="customTime">
+            <summary>指定比赛时刻</summary>
+            <input id="subTime" aria-label="比赛时刻" maxlength="8" placeholder="HH:MM:SS" />
+          </details>
+          <div class="quick-results">
+            <button value="AC" class="ac">AC</button>
+            <button value="WA" class="wa">WA</button>
+            <select id="verdict" aria-label="录入其他判定"></select>
+          </div>
+        </div>
         <div class="history-head">
           <h3>提交历史</h3>
           <button id="undo">撤销最近录入</button>
