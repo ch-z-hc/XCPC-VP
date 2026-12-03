@@ -17,7 +17,11 @@ try {
       errors.push(error.message)
       console.error(error.message)
     })
-    page.on('dialog', (d) => d.accept())
+    let dialogCount = 0
+    page.on('dialog', (d) => {
+      dialogCount++
+      return d.accept()
+    })
     await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8080/')
     const el = (id) => page.locator('#' + id)
     const click = (id) => el(id).click()
@@ -103,6 +107,7 @@ try {
     await el('verdict').selectOption('TLE')
     assert.ok((await value('history')).includes('TLE'))
     await el('history').getByRole('button', { name: '删除' }).first().click()
+    assert.equal(dialogCount, 0)
     for (const result of ['WA', 'AC', 'WA']) {
       await el('problem').fill('A')
       await resultButton(result).click()
@@ -119,6 +124,7 @@ try {
     assert.ok((await value('history')).includes('00:20:00'))
     assert.ok(!(await value('history')).includes(' A'))
     await el('history').getByRole('button', { name: '删除' }).first().click()
+    assert.equal(dialogCount, 0)
     await page.getByRole('button', { name: '关闭', exact: true }).click()
     await el('search').fill('我的 VP 队伍')
     assert.equal(await page.locator('#rows tr.own').count(), 1)
