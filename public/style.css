@@ -95,7 +95,6 @@ footer,
 .legend,
 .legend > span,
 .dialog-head,
-.history-head,
 .section-head {
   display: flex;
   align-items: center;
@@ -516,8 +515,7 @@ dialog {
 dialog::backdrop {
   background: #10263a80;
 }
-.dialog-head,
-.history-head {
+.dialog-head {
   justify-content: space-between;
   gap: 12px;
 }
@@ -552,9 +550,14 @@ dialog::backdrop {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.contest-time {
+  width: 9rem;
+  max-width: 100%;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
 #customTime input {
   margin-top: 6px;
-  width: 10ch;
 }
 .quick-results {
   display: grid;
@@ -575,9 +578,29 @@ dialog::backdrop {
   padding: 0;
   margin: 6px 0 0;
 }
-#history li {
+#editSubmission,
+#editSubmission label {
+  display: grid;
+  gap: 5px;
+}
+#editSubmission {
+  gap: 12px;
+}
+.edit-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#editError {
+  color: #9b3e34;
+}
+#history button {
+  padding: 4px 6px;
+}
+#history li {
+  display: grid;
+  grid-template-columns: max-content 1fr auto auto auto;
+  align-items: center;
   gap: 8px;
   border-top: 1px solid #e0e8ee;
   padding: 7px 0;

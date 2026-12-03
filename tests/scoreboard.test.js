@@ -9,7 +9,8 @@ import { revealLayout, rowOrder } from '../public/js/reveal-engine.js'
 import {
   makeTeam,
   recordSubmission,
-  undoSubmission,
+  deleteSubmission,
+  editSubmission,
 } from '../public/js/submission-manager.js'
 
 const read = (file) =>
@@ -193,7 +194,7 @@ test('封榜边界、封榜中本队提交、结束时还原、倒带', () => {
     13,
   )
   assert.equal(isFrozen(xm, 18000), false)
-  assert.equal(undoSubmission(session).submissions.length, 0)
+  assert.equal(deleteSubmission(session, session.submissions[0].id).submissions.length, 0)
 })
 test('封榜只公布已经发生的提交，隐藏判定不会截断后续待揭晓计数', () => {
   const runs = [
@@ -246,7 +247,13 @@ test('本队上升、对手反超、同分并列和打星不占位', () => {
   assert.deepEqual([rank(30), rank(40), rank(200), rank(230)], [2, 1, 1, 1])
   s = recordSubmission(s, c, 1, 'WA', 100)
   assert.equal(rank(230), 2)
-  assert.equal(undoSubmission(s).submissions.at(-1).time, 200)
+  const [first, second, wrong] = s.submissions
+  s = editSubmission(s, c, { ...wrong, time: 210 })
+  assert.equal(rank(230), 1)
+  assert.equal(s.submissions.length, 3)
+  s = deleteSubmission(s, first.id)
+  assert.equal(rank(230), 2)
+  assert.deepEqual(s.submissions.map((entry) => entry.id), [second.id, wrong.id])
 })
 
 test('公开练习从开场显示题号，封榜时仍按已发生的提交排名', () => {

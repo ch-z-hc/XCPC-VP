@@ -11,7 +11,8 @@ import { freezeStart, isFrozen } from './freeze-engine.js'
 import { anonymous, revealLayout, rowOrder } from './reveal-engine.js'
 import {
   recordSubmission,
-  undoSubmission,
+  editSubmission,
+  deleteSubmission,
   verdicts,
 } from './submission-manager.js'
 import { archive, newSession, readSession, storageKey } from './persistence.js'
@@ -30,6 +31,7 @@ let catalog,
 const view = new ScoreboardView()
 const current = () => Math.floor(elapsed(state.clock, contest.duration))
 const dialog = $('teamDialog')
+const editor = $('editDialog')
 
 function message(text, target = $('message')) {
   target.textContent = text
@@ -41,7 +43,8 @@ function on(id, event, fn) {
     try {
       await fn(e)
     } catch (error) {
-      message(error.message, dialog.open ? $('dialogError') : $('message'))
+      const target = editor.open ? $('editError') : dialog.open ? $('dialogError') : $('message')
+      message(error.message, target)
     }
   })
 }
@@ -214,16 +217,21 @@ function updateTeamPanel() {
         : own.cells[s.problem].attempts
           ? anonymous(order.indexOf(s.problem) - layout.visible.length)
           : '?'
+      li.dataset.id = s.id
+      const edit = node('button', '修改')
+      edit.value = 'edit'
+      const remove = node('button', '删除')
+      remove.value = 'delete'
       li.append(
         node('span', formatTime(s.time)),
         node('span', label),
         node('span', s.result),
+        edit, remove,
       )
       return li
     }),
   )
   if (!state.submissions.length) $('history').append(node('li', '暂无提交'))
-  $('undo').disabled = !state.submissions.length
 }
 function focusProblem() {
   const target = $('known').firstElementChild ?? $('problem')
@@ -340,9 +348,41 @@ function submitResult(result) {
   syncSubmissionControls()
   message(t > current() ? '已录入，到指定时刻计入榜单。' : '', $('dialogError'))
 }
-on('undo', 'click', () => {
-  changed(undoSubmission(state))
-  message('已撤销最近一次录入。', $('dialogError'))
+options($('editResult'), verdicts.map((v) => [v, v]))
+on('history', 'click', (e) => {
+  if (e.target.tagName !== 'BUTTON') return
+  const id = e.target.closest('li').dataset.id
+  const entry = state.submissions.find((s) => s.id === id)
+  if (!entry) return
+  if (e.target.value === 'delete') {
+    if (confirm(`删除 ${formatTime(entry.time)} 的这条 ${entry.result} 提交？`)) {
+      changed(deleteSubmission(state, id))
+      message('', $('dialogError'))
+    }
+    return
+  }
+  const revealed = layout.visible.includes(entry.problem)
+  editor.dataset.id = id
+  $('editProblem').value = revealed ? contest.problems[entry.problem].alias : ''
+  $('editProblem').placeholder = revealed ? '' : '留空保留原题，或输入题面上的题号'
+  $('editTime').value = formatTime(entry.time)
+  $('editResult').value = entry.result
+  message('', $('editError'))
+  editor.showModal()
+})
+on('cancelEdit', 'click', () => editor.close())
+on('editSubmission', 'submit', () => {
+  const entry = state.submissions.find((s) => s.id === editor.dataset.id)
+  if (!entry) throw new Error('这条提交已被删除。')
+  const alias = $('editProblem').value.trim().toUpperCase()
+  const problem = alias
+    ? contest.problems.findIndex((p) => p.alias.toUpperCase() === alias)
+    : entry.problem
+  if (problem < 0) throw new Error('请输入参赛题面上的题号。')
+  const time = parseTime($('editTime').value, contest.duration)
+  changed(editSubmission(state, contest, { id: entry.id, problem, time, result: $('editResult').value }))
+  editor.close()
+  message('', $('dialogError'))
 })
 on('reset', 'click', () => {
   $('archives').open = false
