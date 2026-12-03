@@ -1,8 +1,8 @@
 import { freezeStart, isFrozen } from './freeze-engine.js'
 
-export function scoreProblem(sortedRuns, t, contest, own = false) {
+export function scoreProblem(sortedRuns, t, contest, own = false, mode) {
   const maskedFrom =
-    !own && isFrozen(contest, t) ? freezeStart(contest) : Infinity
+    !own && isFrozen(contest, t, mode) ? freezeStart(contest, mode) : Infinity
   let attempts = 0,
     pending = 0,
     wrong = 0,
@@ -45,7 +45,9 @@ export function scoreboard(contest, t, state) {
     teams.push({ ...state.team, runs, sourceIndex: teams.length })
   }
   const rows = teams.map(({ runs, ...team }) => {
-    const cells = runs.map((run) => scoreProblem(run, t, contest, team.own))
+    const cells = runs.map((run) =>
+      scoreProblem(run, t, contest, team.own, state.mode),
+    )
     const solved = cells.filter((cell) => cell.accepted !== null).length
     const penalty = cells.reduce((sum, cell) => sum + cell.penalty, 0)
     const rankTime = contest.rule.rankRound(penalty / contest.rule.rankUnit)

@@ -43,6 +43,7 @@
             >赛制<select id="mode" aria-label="切换榜单赛制" disabled>
               <option value="icpc">ICPC 明榜</option>
               <option value="ccpc">CCPC 匿名榜</option>
+              <option value="open">全程明榜</option>
             </select></label
           >
           <button id="openTeam" class="accent" disabled>创建 VP 队伍</button>
@@ -138,7 +139,7 @@
         <div class="legend">
           <span><i class="little ac"></i>已通过</span
           ><span><i class="little wa"></i>未通过</span
-          ><span><i class="little pending"></i>待揭晓</span
+          ><span id="pendingLegend"><i class="little pending"></i>待揭晓</span
           ><span>★ 打星队不占官方名次</span>
         </div>
       </section>

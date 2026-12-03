@@ -117,78 +117,6 @@
     "source": "https://rl.algoux.cn/ranklist/icpc2026preliminary-1"
   },
   {
-    "id": "icpc2026invitational-shenyang",
-    "label": "ICPC 2026 沈阳邀请赛",
-    "format": "ICPC",
-    "file": "icpc2026invitational-shenyang.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/76897348550209536/icpc2026invitational-shenyang.srk.json",
-    "sha256": "8b9dd718acd5154116e131810092ffbad52401830d775c4e90b6cf25d6ab8304",
-    "source": "https://rl.algoux.cn/ranklist/icpc2026invitational-shenyang"
-  },
-  {
-    "id": "ccpc2026invitational-guizhou",
-    "label": "CCPC 2026 贵州邀请赛",
-    "format": "CCPC",
-    "file": "ccpc2026invitational-guizhou.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/70792805181558784/ccpc2026invitational-guizhou.srk.json",
-    "sha256": "2e0b582b4576714e52ca66f72d2a77d3d66ba1ceae54807edcd558609d782c6b",
-    "source": "https://rl.algoux.cn/ranklist/ccpc2026invitational-guizhou"
-  },
-  {
-    "id": "ccpc2026invitational-fuzhou",
-    "label": "CCPC 2026 福州邀请赛",
-    "format": "CCPC",
-    "file": "ccpc2026invitational-fuzhou.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94030888035241984/ccpc2026invitational-fuzhou.srk.json",
-    "sha256": "fca78049a3e69c18092e7ec68a2b69a062ed2cffe4cd1f74da91939fa242cb45",
-    "source": "https://rl.algoux.cn/ranklist/ccpc2026invitational-fuzhou"
-  },
-  {
-    "id": "ccpc2026invitational-nanchang",
-    "label": "CCPC 2026 南昌邀请赛",
-    "format": "CCPC",
-    "file": "ccpc2026invitational-nanchang.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94030929227501568/ccpc2026invitational-nanchang.srk.json",
-    "sha256": "61b6cc3215eba623c3c9d44c845a3f8156a08389931852db05bfd16fa8fa2d1f",
-    "source": "https://rl.algoux.cn/ranklist/ccpc2026invitational-nanchang"
-  },
-  {
-    "id": "ccpc2026invitational-qinhuangdao",
-    "label": "CCPC 2026 秦皇岛邀请赛",
-    "format": "CCPC",
-    "file": "ccpc2026invitational-qinhuangdao.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94030938765348864/ccpc2026invitational-qinhuangdao.srk.json",
-    "sha256": "4ed55f9afc85205be1aaaa677f8c09ae5a9e8693ce344ec8d18649924f7fbbfa",
-    "source": "https://rl.algoux.cn/ranklist/ccpc2026invitational-qinhuangdao"
-  },
-  {
-    "id": "icpc2026invitational-wuhan",
-    "label": "ICPC 2026 武汉邀请赛",
-    "format": "ICPC",
-    "file": "icpc2026invitational-wuhan.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94032053296779264/icpc2026invitational-wuhan.srk.json",
-    "sha256": "107581030d44016629b75701d3c4fb7bd360d8ec9af6e2db3fb1942c3f351b28",
-    "source": "https://rl.algoux.cn/ranklist/icpc2026invitational-wuhan"
-  },
-  {
-    "id": "icpc2026invitational-nanchang",
-    "label": "ICPC 2026 南昌邀请赛",
-    "format": "ICPC",
-    "file": "icpc2026invitational-nanchang.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94032076478701568/icpc2026invitational-nanchang.srk.json",
-    "sha256": "4eb795f5e66f7094fff6ef63876cdbaf6f5d2ee9648f66c14573125e627db53e",
-    "source": "https://rl.algoux.cn/ranklist/icpc2026invitational-nanchang"
-  },
-  {
-    "id": "icpc2026invitational-xi_an",
-    "label": "ICPC 2026 西安邀请赛",
-    "format": "ICPC",
-    "file": "icpc2026invitational-xi_an.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94032137098973184/icpc2026invitational-xi_an.srk.json",
-    "sha256": "d33367f0dce5aad2b9fecc3a885e5e24ff1891afdcc3b42be0b10721332319a2",
-    "source": "https://rl.algoux.cn/ranklist/icpc2026invitational-xi_an"
-  },
-  {
     "id": "ccpc2025final",
     "label": "CCPC 第 11 届总决赛（2026）",
     "format": "CCPC",
@@ -196,15 +124,6 @@
     "url": "https://cdn.algoux.cn/rankland/file/94030636754493440/ccpc2025final.srk.json",
     "sha256": "4f67a1e1891aa6363aef2ca8335829ba5bbbd1d50118f6c413ef8ad9811492c1",
     "source": "https://rl.algoux.cn/ranklist/ccpc2025final"
-  },
-  {
-    "id": "icpc2026invitational-shenzhen",
-    "label": "ICPC 2026 深圳邀请赛",
-    "format": "ICPC",
-    "file": "icpc2026invitational-shenzhen.srk.json",
-    "url": "https://cdn.algoux.cn/rankland/file/94032007759224832/icpc2026invitational-shenzhen.srk.json",
-    "sha256": "8e068506854bfc3823dc72af78b2d7a9d8d53ee1f631962f515efd7c3cea5442",
-    "source": "https://rl.algoux.cn/ranklist/icpc2026invitational-shenzhen"
   },
   {
     "id": "icpc2025ecfinal",

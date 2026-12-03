@@ -19,7 +19,7 @@ export function readSession(raw, contest) {
   if (obj?.version !== 1 || obj.contestId !== contest.id)
     throw new Error('存档版本或比赛不匹配。')
   const mode = obj.mode === undefined ? nativeMode(contest) : obj.mode
-  if (!['icpc', 'ccpc'].includes(mode))
+  if (!['icpc', 'ccpc', 'open'].includes(mode))
     throw new Error('存档中的榜单赛制无效。')
   const c = obj.clock
   if (

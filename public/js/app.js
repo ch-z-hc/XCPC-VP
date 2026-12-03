@@ -65,6 +65,10 @@ function setClock(patch) {
 }
 function teamsChanged() {
   $('mode').value = state.mode
+  const hideFreeze = freezeStart(contest, state.mode) === contest.duration
+  $('freezeMark').hidden = hideFreeze
+  $('frozenBand').hidden = hideFreeze
+  $('pendingLegend').hidden = hideFreeze
   ownTimes = state.submissions.map((s) => s.time).sort((a, b) => a - b)
   snapshotKey = null
   const schools = new Set(contest.teams.map((r) => r.school))
@@ -119,7 +123,6 @@ async function load(id) {
   $('seek').max = contest.duration
   const freezeAt = freezeStart(contest)
   $('frozenBand').style.width = (100 * contest.freeze) / contest.duration + '%'
-  $('freezeMark').hidden = !contest.freeze
   $('freezeMark').textContent = formatTime(freezeAt).slice(0, 5) + ' 封榜'
   $('freezeMark').style.left = (100 * freezeAt) / contest.duration + '%'
   $('endMark').textContent = formatTime(contest.duration).slice(0, 5)
@@ -145,7 +148,7 @@ function tick() {
   const clockFrame = [t, state.clock.speed, state.clock.running].join('/')
   if (snapshotKey !== null && clockKey === clockFrame) return
   clockKey = clockFrame
-  const frozen = isFrozen(contest, t)
+  const frozen = isFrozen(contest, t, state.mode)
   $('clock').textContent = formatTime(t)
   $('left').textContent = formatTime(contest.duration - t)
   $('phase').textContent = done

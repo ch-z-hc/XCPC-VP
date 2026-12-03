@@ -248,3 +248,27 @@ test('本队上升、对手反超、同分并列和打星不占位', () => {
   assert.equal(rank(230), 2)
   assert.equal(undoSubmission(s).submissions.at(-1).time, 200)
 })
+
+test('全程明榜从开场显示题号，封榜时仍按已发生的提交排名', () => {
+  const open = { mode: 'open' }
+  assert.equal(
+    revealLayout(xm, scoreboard(xm, 0, open), 0, open.mode).hidden.length,
+    0,
+  )
+  const before = scoreboard(xm, 14408, open).find((r) => r.id === 'B41')
+  const after = scoreboard(xm, 14409, open).find((r) => r.id === 'B41')
+  assert.equal(before.cells[9].accepted, null)
+  assert.equal(after.cells[9].accepted, 14409)
+  assert.equal(after.solved, before.solved + 1)
+  assert.ok(after.rank < before.rank)
+  assert.equal(after.penalty, before.penalty + 14409)
+  for (const mode of ['icpc', 'ccpc']) {
+    const masked = scoreboard(xm, 14409, { mode }).find((r) => r.id === 'B41')
+    assert.equal(masked.cells[9].pending, 1)
+    assert.equal(masked.solved, before.solved)
+  }
+  assert.deepEqual(
+    scoreboard(xm, xm.duration, open),
+    scoreboard(xm, xm.duration, {}),
+  )
+})

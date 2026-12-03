@@ -1,5 +1,6 @@
-export const freezeStart = (contest) => contest.duration - contest.freeze
+export const freezeStart = (contest, mode) =>
+  mode === 'open' ? contest.duration : contest.duration - contest.freeze
 
-export function isFrozen(contest, t) {
-  return t >= freezeStart(contest) && t < contest.duration
+export function isFrozen(contest, t, mode) {
+  return t >= freezeStart(contest, mode) && t < contest.duration
 }

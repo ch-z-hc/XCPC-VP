@@ -61,6 +61,8 @@ test('自选赛制随存档恢复，旧存档沿用原赛规则', () => {
     assert.equal(readSession(JSON.stringify(state), c).mode, native)
     state.mode = native === 'icpc' ? 'ccpc' : 'icpc'
     assert.equal(readSession(archive(state, c.duration), c).mode, state.mode)
+    state.mode = 'open'
+    assert.equal(readSession(archive(state, c.duration), c).mode, 'open')
     state.mode = 'unknown'
     assert.throws(() => readSession(JSON.stringify(state), c))
   }

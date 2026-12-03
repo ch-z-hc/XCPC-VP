@@ -43,11 +43,11 @@ try {
     )
     assert.equal(
       await el('contest').locator('optgroup[label="ICPC"] option').count(),
-      13,
+      8,
     )
     assert.equal(
       await el('contest').locator('optgroup[label="CCPC"] option').count(),
-      11,
+      7,
     )
     assert.equal(await value('clock'), '00:00:00')
     assert.equal(await page.locator('#rows tr').count(), 25)
@@ -131,6 +131,21 @@ try {
     assert.ok(
       !(await jCell.locator('.cell').getAttribute('title')).includes('AC'),
     )
+    await el('mode').selectOption('open')
+    assert.ok(await el('freezeMark').isHidden())
+    assert.ok(await el('frozenBand').isHidden())
+    assert.ok(await el('pendingLegend').isHidden())
+    assert.equal(await value('phase'), '已暂停')
+    assert.equal(await jCell.locator('b').innerText(), '+')
+    await page.reload()
+    await page.waitForFunction(
+      () => document.querySelector('#clock').textContent === '04:00:09',
+    )
+    assert.equal(await el('mode').inputValue(), 'open')
+    await el('search').fill('B41')
+    await el('mode').selectOption('icpc')
+    assert.equal(await jCell.locator('b').innerText(), '?1')
+    await el('mode').selectOption('ccpc')
     await jump('04:59:59')
     assert.equal(
       await page.locator('#rows tr').first().locator('td').nth(3).innerText(),
