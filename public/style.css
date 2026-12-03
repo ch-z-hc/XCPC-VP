@@ -438,9 +438,9 @@ th:nth-child(3) {
   background: #e1e6ec;
   color: #445971;
 }
-.locked {
-  background: repeating-linear-gradient(-55deg, #eef2f5 0 4px, #e2e8ed 4px 6px);
-  color: #566c7d;
+.pending {
+  background: #dfedf9;
+  color: #23587b;
 }
 .own {
   background: #e9f5ff;

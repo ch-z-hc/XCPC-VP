@@ -115,13 +115,35 @@ try {
     )
     assert.equal(await el('mode').inputValue(), 'icpc')
     await el('mode').selectOption('ccpc')
+    assert.equal(await el('columns').locator('th').last().innerText(), 'M')
+    await el('search').fill('B41')
+    const jCell = page.locator('#rows tr').first().locator('td').nth(14)
+    await jump('04:00:08')
+    assert.equal(await jCell.innerText(), '–')
+    const frozenScore = await page
+      .locator('#rows tr')
+      .first()
+      .locator('td')
+      .nth(3)
+      .innerText()
+    await jump('04:00:09')
+    assert.equal(await jCell.locator('b').innerText(), '?1')
+    assert.ok(
+      !(await jCell.locator('.cell').getAttribute('title')).includes('AC'),
+    )
+    await jump('04:59:59')
+    assert.equal(
+      await page.locator('#rows tr').first().locator('td').nth(3).innerText(),
+      frozenScore,
+    )
+    await jump('05:00:00')
+    assert.equal(await jCell.locator('b').innerText(), '+')
+    await jump('03:59:59')
     assert.ok(
       (await el('columns').locator('th').last().innerText()).startsWith('?'),
     )
-    await click('locate')
-    const frozen = await value('rows')
     await jump('04:59:59')
-    assert.equal(await value('rows'), frozen)
+    await click('locate')
     await click('openTeam')
     await el('problem').fill('M')
     await el('verdict').selectOption('AC')

@@ -30,7 +30,7 @@ export class ScoreboardView {
   cache = new Map()
   header = ''
 
-  draw(contest, rows, layout, frozen, animate = false) {
+  draw(contest, rows, layout, animate = false) {
     const headings = layout.visible
       .map((i) => contest.problems[i])
       .concat(layout.hidden.map((_, i) => ({ alias: anonymous(i) })))
@@ -75,10 +75,9 @@ export class ScoreboardView {
         row.solved,
         row.penalty,
         cells,
-        frozen,
       ])
       const old = this.cache.get(row.id)
-      const tr = old?.key === key ? old.tr : this.makeRow(row, cells, frozen)
+      const tr = old?.key === key ? old.tr : this.makeRow(row, cells)
       if (animate && old && old.pos !== pos) moves.push([tr, old.pos - pos])
       next.set(row.id, { key, tr, pos })
       children.push(tr)
@@ -118,7 +117,7 @@ export class ScoreboardView {
     $('next').disabled = this.page + 1 >= pages
   }
 
-  makeRow(row, cells, frozen) {
+  makeRow(row, cells) {
     const tr = node('tr', null, row.own ? 'own' : '')
     const rank = node('td', row.official ? row.rank : '★', 'rank')
     rank.title = '含打星总排名 ' + row.overall
@@ -133,15 +132,15 @@ export class ScoreboardView {
       node('td', Math.floor(row.penalty / 60), 'num'),
     )
     for (const cell of cells) {
-      const td = node('td'),
-        lock = frozen && !row.own && cell.accepted === null
+      const td = node('td')
       const verdict = cell.result === 'RTE' ? 'RE' : cell.result
       const box = node(
         'span',
         null,
         'cell ' +
-          (colors[verdict] ??
-            (cell.attempts ? 'wa' : lock ? 'locked' : 'empty')),
+          (cell.pending
+            ? 'pending'
+            : (colors[verdict] ?? (cell.attempts ? 'wa' : 'empty'))),
       )
       if (cell.accepted !== null) {
         box.append(
@@ -149,17 +148,21 @@ export class ScoreboardView {
           node('small', Math.floor(cell.accepted / 60) + '′'),
         )
         box.title = `AC · ${formatTime(cell.accepted)} · 错误 ${cell.wrong} 次`
+      } else if (cell.pending) {
+        box.append(
+          node('b', '?' + cell.pending),
+          node('small', '×' + cell.attempts),
+        )
+        const judged = cell.attempts - cell.pending
+        box.title = `已判 ${judged} 次${judged ? '（最近 ' + verdict + '）' : ''} · 待揭晓 ${cell.pending} 次 · 共 ${cell.attempts} 次`
       } else if (cell.attempts) {
         box.append(
           node('b', verdict || '—'),
           node('small', '×' + cell.attempts),
         )
-        box.title =
-          `${cell.attempts} 次提交 · 最近 ${formatTime(cell.last)}` +
-          (lock ? ' · 已封榜' : '')
+        box.title = `${cell.attempts} 次提交 · 最近 ${formatTime(cell.last)}`
       } else {
-        box.textContent = lock ? '·' : '–'
-        if (lock) box.title = '封榜保护'
+        box.textContent = '–'
       }
       td.append(box)
       tr.append(td)

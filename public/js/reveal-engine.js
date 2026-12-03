@@ -1,8 +1,13 @@
+import { freezeStart } from './freeze-engine.js'
+
 export const nativeMode = (contest) => (contest.reveal ? 'ccpc' : 'icpc')
 
 export function revealLayout(contest, rows, time, mode = nativeMode(contest)) {
   const threshold =
     mode === 'ccpc' ? (contest.reveal ?? contest.referenceReveal) : null
+  if (!threshold || time >= freezeStart(contest)) {
+    return { visible: contest.problems.map((_, i) => i), hidden: [] }
+  }
   const visible = [],
     hidden = []
   const eligible = threshold?.includeOfficialOnly
@@ -22,11 +27,7 @@ export function revealLayout(contest, rows, time, mode = nativeMode(contest)) {
       (n, r) => n + Number(r.cells[i].accepted !== null),
       0,
     )
-    const reveal =
-      !threshold ||
-      time >= contest.duration ||
-      accepted >= threshold.count ||
-      accepted >= ratioCount
+    const reveal = accepted >= threshold.count || accepted >= ratioCount
     if (reveal) visible.push(i)
     else hidden.push(i)
   })

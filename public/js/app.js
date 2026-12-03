@@ -7,7 +7,7 @@ import {
   speeds,
 } from './contest-clock.js'
 import { scoreboard, eventIndex } from './scoreboard-engine.js'
-import { isFrozen } from './freeze-engine.js'
+import { freezeStart, isFrozen } from './freeze-engine.js'
 import { anonymous, revealLayout, rowOrder } from './reveal-engine.js'
 import {
   makeTeam,
@@ -23,7 +23,6 @@ let catalog,
   state,
   rows,
   layout,
-  frozen,
   snapshotKey,
   clockKey,
   referenceReveal,
@@ -118,7 +117,7 @@ async function load(id) {
   $('meta').textContent =
     `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
   $('seek').max = contest.duration
-  const freezeAt = contest.duration - contest.freeze
+  const freezeAt = freezeStart(contest)
   $('frozenBand').style.width = (100 * contest.freeze) / contest.duration + '%'
   $('freezeMark').hidden = !contest.freeze
   $('freezeMark').textContent = formatTime(freezeAt).slice(0, 5) + ' 封榜'
@@ -133,7 +132,7 @@ async function load(id) {
   tick()
 }
 function draw(animate = false) {
-  view.draw(contest, rows, layout, frozen, animate)
+  view.draw(contest, rows, layout, animate)
 }
 function tick() {
   if (!contest) return
@@ -146,7 +145,7 @@ function tick() {
   const clockFrame = [t, state.clock.speed, state.clock.running].join('/')
   if (snapshotKey !== null && clockKey === clockFrame) return
   clockKey = clockFrame
-  frozen = isFrozen(contest, t)
+  const frozen = isFrozen(contest, t)
   $('clock').textContent = formatTime(t)
   $('left').textContent = formatTime(contest.duration - t)
   $('phase').textContent = done
@@ -173,10 +172,7 @@ function tick() {
       'aria-pressed',
       Number(button.value) === state.clock.speed,
     )
-  const index = eventIndex(
-    contest.times,
-    frozen ? contest.duration - contest.freeze : t,
-  )
+  const index = eventIndex(contest.times, t)
   const key = [index, eventIndex(ownTimes, t), frozen, done].join('/')
   if (key !== snapshotKey) {
     rows = scoreboard(contest, t, state)

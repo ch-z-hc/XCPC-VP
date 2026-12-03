@@ -1,10 +1,5 @@
-export function isFrozen(contest, t) {
-  return t >= contest.duration - contest.freeze && t < contest.duration
-}
+export const freezeStart = (contest) => contest.duration - contest.freeze
 
-export function isVisible(time, t, contest, own) {
-  if (time > t) return false
-  return (
-    own || !isFrozen(contest, t) || time < contest.duration - contest.freeze
-  )
+export function isFrozen(contest, t) {
+  return t >= freezeStart(contest) && t < contest.duration
 }

@@ -168,20 +168,68 @@ test('封榜边界、封榜中本队提交、结束时还原、倒带', () => {
   assert.equal(isFrozen(xm, 14399), false)
   assert.equal(isFrozen(xm, 14400), true)
   const officialBefore = scoreboard(xm, 14399, {})
-  assert.deepEqual(scoreboard(xm, 17999, {}), officialBefore)
+  const lastFrozen = scoreboard(xm, 17999, {})
+  const ranks = (rows) =>
+    rows.map((r) => [r.id, r.solved, r.penalty, r.rank, r.overall])
+  assert.deepEqual(ranks(lastFrozen), ranks(officialBefore))
+  const pending = lastFrozen
+    .flatMap((r) => r.cells)
+    .filter((cell) => cell.pending)
+  assert.equal(pending.length, 552)
+  assert.equal(
+    pending.reduce((sum, cell) => sum + cell.pending, 0),
+    1610,
+  )
+  assert.equal(revealLayout(xm, officialBefore, 14399).visible.length, 5)
   const at = scoreboard(xm, 14400, session)
   assert.equal(at.find((r) => r.own).solved, 1)
   assert.equal(scoreboard(xm, 14399, session).find((r) => r.own).solved, 0)
   const boundary = [{ time: 14400, result: 'AC' }]
   assert.equal(scoreProblem(boundary, 14400, xm).accepted, null)
   assert.equal(scoreProblem(boundary, 18000, xm).accepted, 14400)
-  assert.equal(revealLayout(xm, at, 14400).visible.length, 5)
+  assert.equal(revealLayout(xm, at, 14400).visible.length, 13)
   assert.equal(
     revealLayout(xm, scoreboard(xm, 18000, {}), 18000).visible.length,
     13,
   )
   assert.equal(isFrozen(xm, 18000), false)
   assert.equal(undoSubmission(session).submissions.length, 0)
+})
+test('封榜只公布已经发生的提交，隐藏判定不会截断后续待揭晓计数', () => {
+  const runs = [
+    { time: 14399, result: 'WA' },
+    { time: 14400, result: 'AC' },
+    { time: 14410, result: 'CE' },
+  ]
+  assert.equal(scoreProblem(runs, 14399, xm).pending, 0)
+  assert.equal(scoreProblem(runs, 14409, xm).pending, 1)
+  const frozen = scoreProblem(runs, 14410, xm)
+  assert.deepEqual(frozen, {
+    accepted: null,
+    last: 14399,
+    attempts: 3,
+    pending: 2,
+    wrong: 1,
+    result: 'WA',
+    penalty: 0,
+  })
+  const differentVerdicts = [
+    runs[0],
+    { ...runs[1], result: 'TLE' },
+    { ...runs[2], result: 'MLE' },
+  ]
+  assert.deepEqual(scoreProblem(differentVerdicts, 14410, xm), frozen)
+  const final = scoreProblem(runs, 18000, xm)
+  assert.equal(final.accepted, 14400)
+  assert.equal(final.attempts, 2)
+  assert.deepEqual(scoreProblem(runs, 14410, xm, true), final)
+  const solvedBefore = [{ ...runs[0], result: 'AC' }, ...runs.slice(1)]
+  assert.equal(scoreProblem(solvedBefore, 14410, xm).pending, 0)
+  const noFreeze = { ...xm, freeze: 0 }
+  assert.deepEqual(scoreProblem(runs, 14410, noFreeze), final)
+  const rows = scoreboard(noFreeze, 14410, {})
+  assert.ok(revealLayout(noFreeze, rows, 14410).hidden.length > 0)
+  assert.equal(revealLayout(noFreeze, rows, 18000).hidden.length, 0)
 })
 test('本队上升、对手反超、同分并列和打星不占位', () => {
   const rivals = [true, false].map((official, i) => ({

@@ -1,13 +1,21 @@
-import { isVisible } from './freeze-engine.js'
+import { freezeStart, isFrozen } from './freeze-engine.js'
 
 export function scoreProblem(sortedRuns, t, contest, own = false) {
+  const maskedFrom =
+    !own && isFrozen(contest, t) ? freezeStart(contest) : Infinity
   let attempts = 0,
+    pending = 0,
     wrong = 0,
     last = null,
     result = null
   for (const run of sortedRuns) {
-    if (!isVisible(run.time, t, contest, own)) break
+    if (run.time > t) break
     attempts++
+    if (run.time >= maskedFrom) {
+      // A hidden AC cannot stop the public counter: its verdict is still unknown.
+      pending++
+      continue
+    }
     last = run.time
     result = run.result
     if (result === 'AC' || result === 'FB') {
@@ -17,6 +25,7 @@ export function scoreProblem(sortedRuns, t, contest, own = false) {
         accepted: last,
         last,
         attempts,
+        pending,
         wrong,
         result: 'AC',
         penalty: credit + wrong * rule.penalty,
@@ -24,7 +33,7 @@ export function scoreProblem(sortedRuns, t, contest, own = false) {
     }
     if (!contest.rule.exempt.has(result)) wrong++
   }
-  return { accepted: null, last, attempts, wrong, result, penalty: 0 }
+  return { accepted: null, last, attempts, pending, wrong, result, penalty: 0 }
 }
 
 export function scoreboard(contest, t, state) {

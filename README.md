@@ -17,7 +17,7 @@
 - 厦门站逐题保留 AC 秒数，累加后对总罚时向下取整到分钟排名。沈阳站逐题向下取整到分钟再累加。两种算法分别使用 SRK 的 timePrecision 与 rankingTimePrecision。
 - 选择 CCPC 匿名榜后，优先读取本场 SRK 的 CCPC26 配置；缺少该配置的比赛借用厦门站配置，按本场参赛队伍重新计算门槛。切换只影响题目揭晓，计分精度和封榜时间始终取自本场 SRK。
 - 厦门站按当前完整榜面统计通过队伍，含打星和已加入的 VP 队伍。通过队数达到绝对阈值或比例阈值即揭晓。原赛的门槛为 min(50, floor(326 × 0.2)) = 50。每队匿名列依次为已过题（按首次 AC）、已试未过题（按最后提交）、未提交题。筛选不影响揭晓和排名。[上游算法](https://github.com/algoux/standard-ranklist-utils/blob/6259c9819220e7f3441aff14b814b866a4d0bd5e/js/src/ccpc26.ts)
-- 封榜区间由本场 SRK 指定，未设封榜时间的比赛全程更新。以厦门站为例，从 04:00:00 到结束前，历史队伍统一显示封榜前的状态，封榜保护格不指示是否有隐藏提交。本队仍可计分。按本项目的 VP 规则，封榜期间保留未达门槛的匿名列；05:00:00 解封并显示全部题号。RankLand 网页自身会在封榜起点关闭匿名显示。[RankLand 显示逻辑](https://github.com/algoux/rankland-web/blob/9dcc169285d562313374c3b83cb5a8d1b7421264/src/client/utils/ccpc26.util.ts)
+- 封榜区间取自本场 SRK。以厦门站为例，04:00:00 起 CCPC26 显示全部题号。历史队伍在封榜前尚未通过的题上有新提交时，格子显示 `?N`（待揭晓次数）和 `×T`（截至当前的总提交次数）。公开成绩沿用已知判定，本队继续看到自己的判定并计分。VP 到 05:00:00 自动揭榜；倒带会恢复对应时刻的公开信息。封榜时长为零的比赛全程正常计分，选用 CCPC 匿名榜时按阈值揭题，到结束全部揭晓。[ICPC 榜单数据规范](https://ccs-specs.icpc.io/2026-01/contest_api.html#scoreboard) · [RankLand 的 CCPC26 切换时机](https://github.com/algoux/rankland-web/blob/9dcc169285d562313374c3b83cb5a8d1b7421264/src/client/utils/ccpc26.util.ts)
 
 ## 运行与验证
 
