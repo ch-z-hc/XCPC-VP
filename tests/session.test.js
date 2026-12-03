@@ -49,6 +49,18 @@ test('存档导入原子替换、相同 ID 去重、冲突与跨场存档拒绝'
   assert.throws(() => recordSubmission(loaded, contest, 1, 'AC', 100))
 })
 
+test('首次录入自动加入榜单，无学校的本队可恢复并继续提交', () => {
+  const fresh = newSession(contest)
+  assert.equal(fresh.team, null)
+  const first = recordSubmission(fresh, contest, 0, 'WA', 10)
+  assert.equal(first.team.name, '我的 VP 队伍')
+  assert.equal(first.team.school, '')
+  const restored = readSession(archive(first, contest.duration), contest)
+  assert.deepEqual(restored.team, first.team)
+  const next = recordSubmission(restored, contest, 0, 'AC', 90)
+  assert.deepEqual(next.submissions.map((s) => s.result), ['WA', 'AC'])
+})
+
 test('自选赛制随存档恢复，旧存档沿用原赛规则', () => {
   for (const [native, reveal] of [
     ['ccpc', { count: 50 }],

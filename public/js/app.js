@@ -10,7 +10,6 @@ import { scoreboard, eventIndex } from './scoreboard-engine.js'
 import { freezeStart, isFrozen } from './freeze-engine.js'
 import { anonymous, revealLayout, rowOrder } from './reveal-engine.js'
 import {
-  makeTeam,
   recordSubmission,
   undoSubmission,
   verdicts,
@@ -83,7 +82,6 @@ function teamsChanged() {
   ])
   $('school').value = schools.has(selected) ? selected : ''
   $('locate').disabled = !state.team
-  $('openTeam').textContent = state.team ? '录入本队提交' : '创建 VP 队伍'
 }
 async function load(id) {
   const version = ++request
@@ -190,22 +188,13 @@ function tick() {
     updateTeamPanel()
   }
 }
-function showForm() {
-  $('teamForm').hidden = false
-  $('teamPanel').hidden = true
-  $('teamName').value = state.team?.name ?? ''
-  $('university').value = state.team?.school ?? ''
-  $('members').value = state.team?.members ?? ''
-}
 function updateTeamPanel() {
-  if (!dialog.open || !state.team || $('teamPanel').hidden) return
+  if (!dialog.open) return
   const own = rows.find((r) => r.own)
-  $('myName').textContent = own.name
-  $('mySchool').textContent = [own.school, own.members]
-    .filter(Boolean)
-    .join(' · ')
-  $('myScore').textContent =
-    `第 ${own.rank} 名　·　通过 ${own.solved} 题　·　罚时 ${Math.floor(own.penalty / 60)} 分钟`
+  $('myScore').hidden = !own
+  $('myScore').textContent = own
+    ? `第 ${own.rank} 名　·　通过 ${own.solved} 题　·　罚时 ${Math.floor(own.penalty / 60)} 分钟`
+    : ''
   const p = contest.problems
   const aliases = layout.visible.map((i) => p[i].alias)
   const known = $('known')
@@ -216,7 +205,7 @@ function updateTeamPanel() {
   known.hidden = !aliases.length
   $('problem').hidden = !layout.hidden.length
   syncSubmissionControls()
-  const order = rowOrder(layout, own.cells)
+  const order = own ? rowOrder(layout, own.cells) : []
   $('history').replaceChildren(
     ...[...state.submissions].reverse().map((s) => {
       const li = node('li')
@@ -251,13 +240,8 @@ function showTeam() {
   if (!contest) return
   message('', $('dialogError'))
   dialog.showModal()
-  if (!state.team) showForm()
-  else {
-    $('teamForm').hidden = true
-    $('teamPanel').hidden = false
-    updateTeamPanel()
-    focusProblem()
-  }
+  updateTeamPanel()
+  focusProblem()
 }
 function changed(next) {
   state = next
@@ -326,19 +310,6 @@ dialog.addEventListener('close', () => {
   $('problem').value = $('subTime').value = ''
 })
 dialog.querySelector('.close').onclick = () => dialog.close()
-on('edit', 'click', showForm)
-on('teamForm', 'submit', () => {
-  const team = makeTeam(
-    $('teamName').value,
-    $('university').value,
-    $('members').value,
-  )
-  $('teamForm').hidden = true
-  $('teamPanel').hidden = false
-  changed({ ...state, team })
-  message('', $('dialogError'))
-  focusProblem()
-})
 on('known', 'click', (e) => {
   if (e.target.tagName !== 'BUTTON') return
   $('problem').value = e.target.textContent
@@ -409,7 +380,6 @@ window.addEventListener('storage', (e) => {
   try {
     state = readSession(localStorage.getItem(e.key), contest)
     teamsChanged()
-    if (dialog.open && !state.team) showForm()
     tick()
   } catch {
     message('另一个标签页的 VP 存档无效。')
