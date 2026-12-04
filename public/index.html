@@ -167,8 +167,6 @@
       <div id="myScore"></div>
       <div id="subForm">
         <div id="known" role="group" aria-label="选择题号"></div>
-        <input id="problem" aria-label="题面上的题号" autocomplete="off"
-          autocapitalize="characters" placeholder="匿名题：输入题面上的题号" />
         <details id="customTime">
           <summary>指定比赛时刻</summary>
           <input id="subTime" class="contest-time" aria-label="比赛时刻" maxlength="8" placeholder="HH:MM:SS" />
@@ -186,7 +184,7 @@
     <dialog id="editDialog" aria-labelledby="editTitle">
       <h2 id="editTitle">修改提交</h2>
       <form id="editSubmission">
-        <label>题号<input id="editProblem" autocomplete="off" autocapitalize="characters" /></label>
+        <label>题号<select id="editProblem"></select></label>
         <label>比赛时刻<input id="editTime" class="contest-time" required maxlength="8" placeholder="HH:MM:SS" /></label>
         <label>判定结果<select id="editResult"></select></label>
         <p id="editError" role="alert" hidden></p>

@@ -8,7 +8,7 @@ import {
 } from './contest-clock.js'
 import { scoreboard, eventIndex } from './scoreboard-engine.js'
 import { freezeStart, isFrozen } from './freeze-engine.js'
-import { anonymous, revealLayout, rowOrder } from './reveal-engine.js'
+import { revealLayout } from './reveal-engine.js'
 import {
   recordSubmission,
   editSubmission,
@@ -198,25 +198,9 @@ function updateTeamPanel() {
   $('myScore').textContent = own
     ? `第 ${own.rank} 名　·　通过 ${own.solved} 题　·　罚时 ${Math.floor(own.penalty / 60)} 分钟`
     : ''
-  const p = contest.problems
-  const aliases = layout.visible.map((i) => p[i].alias)
-  const known = $('known')
-  if (known.dataset.aliases !== JSON.stringify(aliases)) {
-    known.replaceChildren(...aliases.map((alias) => node('button', alias)))
-    known.dataset.aliases = JSON.stringify(aliases)
-  }
-  known.hidden = !aliases.length
-  $('problem').hidden = !layout.hidden.length
-  syncSubmissionControls()
-  const order = own ? rowOrder(layout, own.cells) : []
   $('history').replaceChildren(
     ...[...state.submissions].reverse().map((s) => {
       const li = node('li')
-      const label = layout.visible.includes(s.problem)
-        ? p[s.problem].alias
-        : own.cells[s.problem].attempts
-          ? anonymous(order.indexOf(s.problem) - layout.visible.length)
-          : '?'
       li.dataset.id = s.id
       const edit = node('button', '修改')
       edit.value = 'edit'
@@ -224,7 +208,7 @@ function updateTeamPanel() {
       remove.value = 'delete'
       li.append(
         node('span', formatTime(s.time)),
-        node('span', label),
+        node('span', contest.problems[s.problem].alias),
         node('span', s.result),
         edit, remove,
       )
@@ -233,23 +217,24 @@ function updateTeamPanel() {
   )
   if (!state.submissions.length) $('history').append(node('li', '暂无提交'))
 }
-function focusProblem() {
-  const target = $('known').firstElementChild ?? $('problem')
-  target.focus()
-}
-function syncSubmissionControls() {
-  const alias = $('problem').value.trim().toUpperCase()
+function selectProblem(selected = null) {
   for (const button of $('known').children)
-    button.setAttribute('aria-pressed', button.textContent.toUpperCase() === alias)
+    button.setAttribute('aria-pressed', button === selected)
   for (const control of document.querySelector('.quick-results').children)
-    control.disabled = !alias
+    control.disabled = !selected
 }
 function showTeam() {
   if (!contest) return
   message('', $('dialogError'))
   dialog.showModal()
   updateTeamPanel()
-  focusProblem()
+  $('known').replaceChildren(...contest.problems.map((p, index) => {
+    const button = node('button', p.alias)
+    button.value = index
+    return button
+  }))
+  selectProblem()
+  $('known').firstElementChild?.focus()
 }
 function changed(next) {
   state = next
@@ -312,18 +297,15 @@ on('locate', 'click', () => {
 on('openTeam', 'click', showTeam)
 dialog.addEventListener('close', () => {
   $('known').replaceChildren()
-  delete $('known').dataset.aliases
   $('customTime').open = false
   $('history').replaceChildren()
-  $('problem').value = $('subTime').value = ''
+  $('subTime').value = ''
 })
 dialog.querySelector('.close').onclick = () => dialog.close()
 on('known', 'click', (e) => {
   if (e.target.tagName !== 'BUTTON') return
-  $('problem').value = e.target.textContent
-  syncSubmissionControls()
+  selectProblem(e.target)
 })
-on('problem', 'input', syncSubmissionControls)
 on('subForm', 'click', (e) => {
   if (e.target.matches('.quick-results button')) submitResult(e.target.value)
 })
@@ -333,19 +315,18 @@ on('verdict', 'change', (e) => {
   if (result) submitResult(result)
 })
 function submitResult(result) {
-  const problem = contest.problems.findIndex(
-    (p) => p.alias.toUpperCase() === $('problem').value.trim().toUpperCase(),
-  )
-  if (problem < 0) throw new Error('请输入参赛题面上的题号。')
+  const selected = $('known').querySelector('[aria-pressed="true"]')
+  if (!selected) throw new Error('请选择题号。')
+  const problem = Number(selected.value)
   const t = $('customTime').open && $('subTime').value
     ? parseTime($('subTime').value, contest.duration)
     : current()
   if (t >= contest.duration)
     throw new Error('比赛已结束，请填写结束前的实际提交时刻。')
   changed(recordSubmission(state, contest, problem, result, t))
-  $('problem').value = $('subTime').value = ''
+  $('subTime').value = ''
   $('customTime').open = false
-  syncSubmissionControls()
+  selectProblem()
   message(t > current() ? '已录入，到指定时刻计入榜单。' : '', $('dialogError'))
 }
 options($('editResult'), verdicts.map((v) => [v, v]))
@@ -359,10 +340,9 @@ on('history', 'click', (e) => {
     message('', $('dialogError'))
     return
   }
-  const revealed = layout.visible.includes(entry.problem)
   editor.dataset.id = id
-  $('editProblem').value = revealed ? contest.problems[entry.problem].alias : ''
-  $('editProblem').placeholder = revealed ? '' : '留空保留原题，或输入题面上的题号'
+  options($('editProblem'), contest.problems.map((p, i) => [i, p.alias]))
+  $('editProblem').value = entry.problem
   $('editTime').value = formatTime(entry.time)
   $('editResult').value = entry.result
   message('', $('editError'))
@@ -372,11 +352,7 @@ on('cancelEdit', 'click', () => editor.close())
 on('editSubmission', 'submit', () => {
   const entry = state.submissions.find((s) => s.id === editor.dataset.id)
   if (!entry) throw new Error('这条提交已被删除。')
-  const alias = $('editProblem').value.trim().toUpperCase()
-  const problem = alias
-    ? contest.problems.findIndex((p) => p.alias.toUpperCase() === alias)
-    : entry.problem
-  if (problem < 0) throw new Error('请输入参赛题面上的题号。')
+  const problem = Number($('editProblem').value)
   const time = parseTime($('editTime').value, contest.duration)
   changed(editSubmission(state, contest, { id: entry.id, problem, time, result: $('editResult').value }))
   editor.close()
