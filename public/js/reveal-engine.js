@@ -5,7 +5,7 @@ export const nativeMode = (contest) => (contest.reveal ? 'ccpc' : 'icpc')
 export function revealLayout(contest, rows, time, mode = nativeMode(contest)) {
   const threshold =
     mode === 'ccpc' ? (contest.reveal ?? contest.referenceReveal) : null
-  if (!threshold || time >= freezeStart(contest)) {
+  if (!threshold || time >= freezeStart(contest, mode)) {
     return { visible: contest.problems.map((_, i) => i), hidden: [] }
   }
   const visible = [],

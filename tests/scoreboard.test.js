@@ -226,11 +226,23 @@ test('封榜只公布已经发生的提交，隐藏判定不会截断后续待�
   assert.deepEqual(scoreProblem(runs, 14410, xm, true), final)
   const solvedBefore = [{ ...runs[0], result: 'AC' }, ...runs.slice(1)]
   assert.equal(scoreProblem(solvedBefore, 14410, xm).pending, 0)
-  const noFreeze = { ...xm, freeze: 0 }
-  assert.deepEqual(scoreProblem(runs, 14410, noFreeze), final)
-  const rows = scoreboard(noFreeze, 14410, {})
-  assert.ok(revealLayout(noFreeze, rows, 14410).hidden.length > 0)
-  assert.equal(revealLayout(noFreeze, rows, 18000).hidden.length, 0)
+  assert.deepEqual(scoreProblem(runs, 14410, xm, false, 'open'), final)
+})
+
+test('三场网络预选赛按 VP 赛制封榜和解封', () => {
+  for (const id of ['icpc2026preliminary-1', 'icpc2026preliminary-2', 'ccpc2026preliminary']) {
+    const c = parseContest(JSON.parse(read(id + '.srk.json')), id)
+    const t = c.duration - 3600
+    const run = [{ time: t, result: 'AC' }]
+    for (const mode of ['icpc', 'ccpc']) {
+      assert.equal(isFrozen(c, t - 1, mode), false)
+      assert.equal(isFrozen(c, t, mode), true)
+      assert.equal(scoreProblem(run, c.duration - 1, c, false, mode).pending, 1)
+      assert.equal(scoreProblem(run, t, c, true, mode).accepted, t)
+      assert.equal(scoreProblem(run, c.duration, c, false, mode).accepted, t)
+    }
+    assert.equal(scoreProblem(run, t, c, false, 'open').accepted, t)
+  }
 })
 test('本队上升、对手反超、同分并列和打星不占位', () => {
   const rivals = [true, false].map((official, i) => ({
