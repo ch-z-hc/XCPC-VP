@@ -46,7 +46,6 @@ export function parseContest(raw, id) {
     title: localText(raw.contest.title),
     startAt: raw.contest.startAt,
     duration: seconds(raw.contest.duration),
-    freeze: seconds(raw.contest.frozenDuration ?? [0, 's']),
     problems: raw.problems.map((p, i) => ({
       alias: p.alias ?? String.fromCharCode(65 + i),
       title: localText(p.title),

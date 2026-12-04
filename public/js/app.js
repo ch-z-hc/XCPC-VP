@@ -67,7 +67,11 @@ function setClock(patch) {
 }
 function teamsChanged() {
   $('mode').value = state.mode
-  const hideFreeze = freezeStart(contest, state.mode) === contest.duration
+  const freezeAt = freezeStart(contest, state.mode)
+  $('frozenBand').style.width = (100 * (contest.duration - freezeAt)) / contest.duration + '%'
+  $('freezeMark').textContent = formatTime(freezeAt).slice(0, 5) + ' 封榜'
+  $('freezeMark').style.left = (100 * freezeAt) / contest.duration + '%'
+  const hideFreeze = freezeAt === contest.duration
   $('freezeMark').hidden = hideFreeze
   $('frozenBand').hidden = hideFreeze
   $('pendingLegend').hidden = hideFreeze
@@ -122,10 +126,6 @@ async function load(id) {
   $('meta').textContent =
     `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
   $('seek').max = contest.duration
-  const freezeAt = freezeStart(contest)
-  $('frozenBand').style.width = (100 * contest.freeze) / contest.duration + '%'
-  $('freezeMark').textContent = formatTime(freezeAt).slice(0, 5) + ' 封榜'
-  $('freezeMark').style.left = (100 * freezeAt) / contest.duration + '%'
   $('endMark').textContent = formatTime(contest.duration).slice(0, 5)
   $('mode').disabled = false
   $('openTeam').disabled = false

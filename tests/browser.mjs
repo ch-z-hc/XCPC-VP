@@ -266,8 +266,14 @@ try {
     await page.waitForFunction(() =>
       document.querySelector('#rangeText').textContent.includes('2622'),
     )
-    assert.ok(await el('freezeMark').isHidden())
     assert.equal(await value('clock'), '00:00:00')
+    assert.equal(await value('freezeMark'), '04:00 封榜')
+    await jump('04:00:00')
+    for (const mode of ['icpc', 'ccpc', 'open']) {
+      await el('mode').selectOption(mode)
+      assert.equal(await value('phase'), mode === 'open' ? '已暂停' : '封榜中')
+      assert.equal(await el('frozenBand').isVisible(), mode !== 'open')
+    }
     assert.deepEqual(errors, [])
     console.log(
       `${width}px · 比赛切换、时钟、封榜、匿名列、本队、筛选、修改和删除、导入导出及恢复通过`,
