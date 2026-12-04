@@ -40,7 +40,7 @@ try {
     )
     assert.equal(
       await page
-        .locator('footer a')
+        .locator('header a.project-github')
         .allTextContents()
         .then((links) => links.join()),
       'GitHub',

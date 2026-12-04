@@ -85,18 +85,11 @@ a:hover {
   border-bottom: 1px solid var(--line);
   background: white;
 }
-.top-inner,
-main,
-footer {
+main {
   max-width: 1100px;
   margin: auto;
   padding-inline: 16px;
 }
-.top-inner,
-.brand,
-nav,
-.top-end,
-footer,
 .controls,
 .toolbar,
 .board-foot,
@@ -108,30 +101,10 @@ footer,
   display: flex;
   align-items: center;
 }
-.top-inner {
-  justify-content: center;
-  height: 56px;
-  gap: 12px;
-}
-.brand {
-  color: var(--ink);
-  font-size: 1.15rem;
-  font-weight: 700;
-  padding-right: 12px;
-  border-right: 1px solid var(--line);
-}
-nav {
-  gap: 4px;
-}
-nav a,
 summary {
   color: inherit;
   padding: 6px 10px;
   border-radius: 4px;
-}
-nav .active {
-  color: var(--blue);
-  background: #f0f5fb;
 }
 .top-end details {
   position: relative;
@@ -496,16 +469,6 @@ th[title] {
   height: 12px;
   border-radius: 3px;
 }
-footer {
-  border-top: 1px solid #d4dee7;
-  justify-content: space-between;
-  padding-block: 18px;
-  font-size: 0.8rem;
-  color: #576f82;
-}
-footer span {
-  font-weight: 700;
-}
 #message,
 #dialogError {
   background: #fff3d7;
@@ -623,9 +586,6 @@ dialog::backdrop {
   display: none;
 }
 @media (max-width: 720px) {
-  .top-inner {
-    height: 48px;
-  }
   .intro {
     margin-top: 17px;
   }

@@ -7,18 +7,21 @@
     <title>./xcpc-vp</title>
     <link rel="icon" type="image/svg+xml" href="./site-logo.svg" />
     <link rel="stylesheet" href="./style.css" />
-  </head>
+  <link rel="stylesheet" href="./project-nav.css">
+</head>
   <body>
-    <header class="top">
-      <div class="top-inner">
-        <a class="brand" href="https://chzhc.cn/" aria-label="返回 chzhc 主站"
-          ><img src="./site-logo.svg" alt="chzhc" width="36" height="36"
-        /></a>
-        <nav aria-label="项目导航">
-          <a href="https://chzhc.cn/projects/">Projects</a
-          ><a class="active" href="./" aria-current="page">XCPC VP</a>
-        </nav>
-        <div class="top-end">
+    <header class="project-bar top"><div class="project-bar-inner">
+    <a class="project-home" href="https://chzhc.cn/" aria-label="返回主站"><img src="./site-logo.svg" width="32" height="32" alt=""></a>
+    <div class="project-picker">
+      <button type="button" popovertarget="project-menu" aria-label="XCPC VP，切换项目">XCPC VP</button>
+      <nav class="project-menu" id="project-menu" popover aria-label="项目导航">
+          <a href="https://chzhc.cn/projects/">Projects</a>
+          <a href="https://chzhc.cn/xmu-am/">XMU-AM</a>
+          <a href="./" aria-current="true">XCPC VP</a>
+          <a href="https://chzhc.cn/xcpc/">XCPC Template</a>
+      </nav>
+    </div>
+    <div class="top-end">
           <details id="archives">
             <summary>存档</summary>
             <div class="menu">
@@ -28,8 +31,8 @@
             </div>
           </details>
         </div>
-      </div>
-    </header>
+    <a class="project-github" href="https://github.com/ch-z-hc/XCPC-VP" target="_blank" rel="noopener" aria-label="XCPC VP GitHub 仓库"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.16-.89-1.16-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.73c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg><span>GitHub</span></a>
+  </div></header>
     <main>
       <section class="intro">
         <div>
@@ -149,15 +152,6 @@
         </div>
       </section>
     </main>
-    <footer>
-      <span>XCPC VP</span>
-      <a
-        href="https://github.com/ch-z-hc/XCPC-VP"
-        target="_blank"
-        rel="noreferrer"
-        >GitHub</a
-      >
-    </footer>
     <input type="file" id="file" accept=".json,application/json" hidden />
     <dialog id="teamDialog" aria-labelledby="teamTitle">
       <div class="dialog-head">
