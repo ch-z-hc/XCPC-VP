@@ -18,6 +18,15 @@
     "source": "https://rl.algoux.cn/ranklist/ccpc2026jingzhou"
   },
   {
+    "id": "icpc2026shanghai",
+    "label": "ICPC 2026 上海站",
+    "format": "ICPC",
+    "file": "icpc2026shanghai.srk.json",
+    "url": "https://raw.githubusercontent.com/algoux/srk-collection/d10d4e4e02e56099b0f775e0ddaa7c51f4f9768a/official/icpc/icpc2026/icpc2026shanghai.srk.json",
+    "sha256": "121c57197291827f3b656f796ef92d50d01d15f3f3c5ad7566da0c4437fa57b7",
+    "source": "https://rl.algoux.cn/ranklist/icpc2026shanghai"
+  },
+  {
     "id": "icpc2026shenyang",
     "label": "ICPC 2026 沈阳站",
     "format": "ICPC",

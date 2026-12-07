@@ -2,7 +2,7 @@
 
 在历届 ICPC / CCPC 的逐次提交回放中加入自己的队伍，按比赛时间录入判题结果，与原参赛队同榜排名。[在线使用](https://chzhc.cn/xcpc-vp/)
 
-截至 2026 年 12 月 4 日，已收录 RankLand 官方 ICPC 和 CCPC 合集中在 2026 年开赛的 15 场非邀请赛（ICPC 8 场、CCPC 7 场），涵盖分站赛、网络预选赛、女生赛及两场上届总决赛。浏览器直接解析 RankLand 原始 SRK。
+已收录 RankLand 官方 ICPC 和 CCPC 合集中在 2026 年开赛的 16 场非邀请赛（ICPC 9 场、CCPC 7 场），涵盖分站赛、网络预选赛、女生赛及两场上届总决赛。浏览器直接解析 RankLand 原始 SRK。
 
 ## 使用
 
