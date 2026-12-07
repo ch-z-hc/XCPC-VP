@@ -69,6 +69,7 @@ for (const entry of JSON.parse(read('catalog.json'))) {
       )
       if (entry.id === 'ccpc2026xiamen') assert.equal(officialCount, 300)
       if (entry.id === 'icpc2026shenyang') assert.equal(officialCount, 401)
+      if (entry.id === 'icpc2026shanghai') assert.equal(officialCount, 361)
       assert.ok(
         scoreboard(contest, 0, {}).every(
           (r) =>
