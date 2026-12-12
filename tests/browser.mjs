@@ -55,6 +55,13 @@ try {
     )
     assert.equal(await value('clock'), '00:00:00')
     assert.equal(await page.locator('#rows tr').count(), 25)
+    const wenkaiFiles = await page.evaluate(async () => {
+      await document.fonts.ready
+      return performance.getEntriesByType('resource')
+        .map((entry) => new URL(entry.name).pathname.split('/').pop())
+        .filter((name) => name.startsWith('wenkai-') && name.endsWith('.woff2'))
+    })
+    assert.deepEqual(wenkaiFiles, ['wenkai-default.woff2'])
     assert.equal(await el('columns').locator('[title]').count(), 0)
     assert.ok(!(await el('columns').innerText()).includes('舞萌'))
     assert.ok(

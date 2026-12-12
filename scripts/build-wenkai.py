@@ -13,14 +13,19 @@ FONTS = PUBLIC / "fonts"
 
 
 def page_characters():
-    characters = set()
+    data = PUBLIC / "data"
+    catalog = json.loads((data / "catalog.json").read_text(encoding="utf-8"))
+    first = data / catalog[0]["file"]
+    initial = set()
+    others = set()
     for pattern in ("*.html", "js/*.js", "data/*.json"):
         for path in PUBLIC.glob(pattern):
             text = path.read_text(encoding="utf-8")
             if path.suffix == ".json":
                 text = json.dumps(json.loads(text), ensure_ascii=False)
-            characters.update(map(ord, text))
-    return characters
+            target = others if path.parent == data and path not in (data / "catalog.json", first) else initial
+            target.update(map(ord, text))
+    return initial, others
 
 
 def write_subset(source, filename, points):
@@ -32,13 +37,20 @@ def write_subset(source, filename, points):
         font.save(FONTS / filename)
 
 
+def build_contests(source, available):
+    # The first catalog entry opens by default. Keep its entire board in one request.
+    initial, others = page_characters()
+    common = available & (initial | others)
+    write_subset(source, "wenkai-default.woff2", common & initial)
+    write_subset(source, "wenkai-contests.woff2", common - initial)
+    return common
+
+
 def build(source):
     with TTFont(source) as font:
         available = set(font.getBestCmap())
 
-    # One request covers the interface and every bundled contest.
-    common = available & page_characters()
-    write_subset(source, "wenkai-contests.woff2", common)
+    common = build_contests(source, available)
 
     # Keep downloads bounded for future contests and arbitrary user input.
     remaining = sorted(available - common)

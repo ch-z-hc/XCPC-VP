@@ -16,6 +16,11 @@
 }
 @font-face {
   font-family: 'VP WenKai';
+  src: url('./fonts/wenkai-default.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VP WenKai Contests';
   src: url('./fonts/wenkai-contests.woff2') format('woff2');
   font-display: swap;
 }
@@ -24,7 +29,7 @@
   --muted: #606060;
   --line: #dedede;
   --blue: #1867c0;
-  --site-fonts: 'Maple Latin', 'VP WenKai', 'VP WenKai Extra';
+  --site-fonts: 'Maple Latin', 'VP WenKai', 'VP WenKai Contests', 'VP WenKai Extra';
   --mono: var(--site-fonts), ui-monospace, monospace;
   font-family: var(--site-fonts), 'LXGW WenKai', 'Microsoft YaHei', sans-serif;
   color: var(--ink);
