@@ -23,7 +23,7 @@
       </nav>
     </div>
     <div class="top-end">
-          <details id="archives">
+          <details id="archives" inert>
             <summary>存档</summary>
             <div class="menu">
               <button id="export">导出 VP 存档</button
@@ -54,7 +54,9 @@
           <button id="openTeam" class="accent" disabled>录入本队提交</button>
         </div>
       </section>
-      <section class="clock-panel" aria-label="VP 比赛时钟">
+      <div id="loading" role="status" hidden></div>
+      <div id="storageWarning" role="alert" hidden></div>
+      <section class="clock-panel" aria-label="VP 比赛时钟" inert>
         <div class="clock-main">
           <div class="clock-label">
             <span>比赛用时</span><span id="phase"></span>
@@ -102,7 +104,7 @@
         </div>
       </section>
       <div id="message" role="status" hidden></div>
-      <section id="standings">
+      <section id="standings" inert>
         <div class="section-head">
           <h2>实时排行榜</h2>
           <div id="stats"></div>

@@ -56,8 +56,9 @@ async function getJSON(url) {
 function persist() {
   try {
     localStorage.setItem(storageKey(contest.id), JSON.stringify(state))
+    message('', $('storageWarning'))
   } catch {
-    message('浏览器无法保存进度，请导出 VP 存档。')
+    message('当前进度仅保留在此页，请在切换比赛或关闭页面前导出 VP 存档。', $('storageWarning'))
   }
 }
 function setClock(patch) {
@@ -89,46 +90,69 @@ function teamsChanged() {
   ])
   $('school').value = schools.has(selected) ? selected : ''
   $('locate').disabled = !state.team
+  updateHistory()
 }
+function setLoading(item) {
+  const locked = Boolean(item) || !contest
+  $('mode').disabled = locked
+  $('openTeam').disabled = locked
+  $('archives').inert = locked
+  $('standings').inert = locked
+  document.querySelector('.clock-panel').inert = locked
+  message(item ? '正在载入 ' + item.label + '…' : '', $('loading'))
+}
+
 async function load(id) {
   const version = ++request
   const item = catalog.find((x) => x.id === id) || catalog[0]
-  let data
+  $('archives').open = false
+  setLoading(item)
+  let nextContest
   try {
-    data = await getJSON('./data/' + item.file)
+    const data = await getJSON('./data/' + item.file)
+    if (version !== request) return
+    nextContest = parseContest(data, item.id)
     const reference = catalog.find((entry) => entry.id === 'ccpc2026xiamen')
     if (!referenceReveal) {
       const raw =
         reference.id === item.id
           ? data
           : await getJSON('./data/' + reference.file)
+      if (version !== request) return
       referenceReveal = ccpcThreshold(raw)
       if (!referenceReveal) throw new Error('未找到 CCPC26 揭晓配置。')
     }
   } catch (error) {
-    if (version === request && contest) $('contest').value = contest.id
-    throw error
+    if (version !== request) return
+    if (contest) $('contest').value = contest.id
+    else $('title').textContent = '比赛加载失败'
+    setLoading(null)
+    message(item.label + ' 载入失败，请重新选择比赛或刷新页面。')
+    return
   }
-  if (version !== request) return
-  contest = parseContest(data, item.id)
+  contest = nextContest
   contest.referenceReveal = referenceReveal
   $('contest').value = item.id
   message('')
   state = newSession(contest)
+  message('', $('storageWarning'))
   try {
     const saved = localStorage.getItem(storageKey(item.id))
     if (saved) state = readSession(saved, contest)
-    localStorage.setItem('xcpc-vp:selected', item.id)
   } catch {
     message('未能恢复本地存档，已打开比赛初始视图。')
+  }
+  try {
+    localStorage.setItem('xcpc-vp:selected', item.id)
+  } catch {
+    message('浏览器无法保存比赛选择，请在关闭页面前导出 VP 存档。', $('storageWarning'))
   }
   $('title').textContent = contest.title
   $('meta').textContent =
     `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
   $('seek').max = contest.duration
   $('endMark').textContent = formatTime(contest.duration).slice(0, 5)
-  $('mode').disabled = false
-  $('openTeam').disabled = false
+  setLoading(null)
   $('search').value = $('kind').value = $('school').value = $('jump').value = ''
   view.page = 0
   view.cache.clear()
@@ -188,16 +212,20 @@ function tick() {
         : `通过 ${solved} 题次`
     draw(snapshotKey !== null)
     snapshotKey = key
-    updateTeamPanel()
+    updateScore()
   }
 }
-function updateTeamPanel() {
+function updateScore() {
   if (!dialog.open) return
   const own = rows.find((r) => r.own)
   $('myScore').hidden = !own
   $('myScore').textContent = own
     ? `第 ${own.rank} 名　·　通过 ${own.solved} 题　·　罚时 ${Math.floor(own.penalty / 60)} 分钟`
     : ''
+}
+
+function updateHistory() {
+  if (!dialog.open) return
   $('history').replaceChildren(
     ...[...state.submissions].reverse().map((s) => {
       const li = node('li')
@@ -227,7 +255,8 @@ function showTeam() {
   if (!contest) return
   message('', $('dialogError'))
   dialog.showModal()
-  updateTeamPanel()
+  updateScore()
+  updateHistory()
   $('known').replaceChildren(...contest.problems.map((p, index) => {
     const button = node('button', p.alias)
     button.value = index
@@ -268,6 +297,15 @@ for (const id of ['search', 'school', 'kind'])
     view.page = 0
     draw()
   })
+function changePage(page) {
+  const previousPage = view.page
+  view.page = page
+  draw()
+  const matrix = $('matrix')
+  if (view.page !== previousPage && matrix.getBoundingClientRect().top < 0) {
+    matrix.scrollIntoView({ block: 'start' })
+  }
+}
 on('pageNumber', 'focus', (e) => e.target.select())
 on('pageNumber', 'keydown', (e) => {
   if (e.key === 'Enter') {
@@ -277,18 +315,11 @@ on('pageNumber', 'keydown', (e) => {
 })
 on('pageNumber', 'blur', (e) => {
   const text = e.target.value.trim()
-  if (/^[0-9]+$/.test(text)) view.page = Number(text) - 1
-  draw()
+  if (/^[0-9]+$/.test(text)) changePage(Number(text) - 1)
   e.target.value = view.page + 1
 })
-on('prev', 'click', () => {
-  view.page--
-  draw()
-})
-on('next', 'click', () => {
-  view.page++
-  draw()
-})
+on('prev', 'click', () => changePage(view.page - 1))
+on('next', 'click', () => changePage(view.page + 1))
 on('locate', 'click', () => {
   view.locate(rows)
   draw()
@@ -384,7 +415,10 @@ on('file', 'change', async () => {
   $('file').value = ''
   if (!file) return
   if (file.size > 4 * 1024 * 1024) throw new Error('存档超过 4 MiB。')
-  const next = readSession(await file.text(), contest)
+  const version = request
+  const text = await file.text()
+  if (version !== request || $('archives').inert) return
+  const next = readSession(text, contest)
   if (!confirm('使用此存档替换当前比赛的 VP 进度和本队记录？')) return
   changed(next)
   message('已恢复 VP 存档。')
@@ -419,5 +453,6 @@ try {
   await load(selected)
   setInterval(tick, 200)
 } catch (error) {
-  message(error.message)
+  $('title').textContent = '比赛加载失败'
+  message('无法载入比赛目录，请刷新页面重试。')
 }

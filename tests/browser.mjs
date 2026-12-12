@@ -62,8 +62,29 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     )
+    // While the next contest is in flight, controls must not modify the old one.
+    const initialId = await el('contest').inputValue()
+    const badData = '**/data/icpc2026shanghai.srk.json'
+    let release
+    const delayed = new Promise((resolve) => { release = resolve })
+    await page.route(badData, async (route) => {
+      await delayed
+      await route.fulfill({ json: {} })
+    })
+    await el('contest').selectOption('icpc2026shanghai')
+    assert(await el('openTeam').isDisabled())
+    assert(await el('archives').evaluate((element) => element.inert))
+    assert(await page.locator('.clock-panel').evaluate((element) => element.inert))
+    release()
+    await el('message').waitFor({ state: 'visible' })
+    assert.equal(await el('contest').inputValue(), initialId)
+    assert(await el('openTeam').isEnabled())
+    assert.equal(await value('clock'), '00:00:00')
+    await page.unroute(badData)
+
     await click('next')
     assert.ok((await value('rangeText')).includes('26–50'))
+    assert((await el('matrix').boundingBox()).y >= 0)
     await click('prev')
     const pageNumber = el('pageNumber')
     await pageNumber.fill('7')

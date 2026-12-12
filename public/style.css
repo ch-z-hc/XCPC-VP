@@ -507,7 +507,24 @@ th[title] {
   height: 12px;
   border-radius: 3px;
 }
+#loading,
+#storageWarning {
+  margin: 10px 0;
+  font-size: 0.9rem;
+}
+#loading {
+  color: var(--muted);
+}
+.clock-panel[inert],
+#standings[inert],
+#archives[inert] {
+  opacity: 0.55;
+}
+#matrix {
+  scroll-margin-top: 68px;
+}
 #message,
+#storageWarning,
 #dialogError {
   background: #fff3d7;
   color: #694b10;
