@@ -67,7 +67,11 @@ for (const entry of JSON.parse(read('catalog.json'))) {
         officialCount,
         raw.rows.filter((r) => r.user.official !== false).length,
       )
-      if (entry.id === 'ccpc2026xiamen') assert.equal(officialCount, 300)
+      if (entry.id === 'ccpc2026xiamen') {
+        assert.equal(officialCount, 300)
+        assert.ok(contest.reveal)
+        assert.deepEqual(entry.referenceReveal, contest.reveal)
+      }
       if (entry.id === 'icpc2026shenyang') assert.equal(officialCount, 401)
       if (entry.id === 'icpc2026shanghai') assert.equal(officialCount, 361)
       assert.ok(

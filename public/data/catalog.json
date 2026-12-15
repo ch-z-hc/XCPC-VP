@@ -3,6 +3,13 @@
     "id": "ccpc2026xiamen",
     "label": "CCPC 2026 厦门站",
     "format": "CCPC26",
+    "referenceReveal": {
+      "count": 50,
+      "ratio": 0.2,
+      "rounding": "floor",
+      "denominator": "all",
+      "includeOfficialOnly": false
+    },
     "file": "ccpc2026xiamen.srk.json",
     "url": "https://cdn.algoux.cn/rankland/file/117909606474412032/ccpc2026xiamen.srk.json",
     "sha256": "2e99b8e72d9ed1474afee2156feaad5187669a505fd445d8fc855551ca498f54",

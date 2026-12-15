@@ -25,13 +25,14 @@ let catalog,
   layout,
   snapshotKey,
   clockKey,
-  referenceReveal,
-  request = 0,
+  request,
+  listedSchool,
   ownTimes = []
 const view = new ScoreboardView()
 const current = () => Math.floor(elapsed(state.clock, contest.duration))
 const dialog = $('teamDialog')
 const editor = $('editDialog')
+const archives = $('archives')
 
 function message(text, target = $('message')) {
   target.textContent = text
@@ -48,8 +49,8 @@ function on(id, event, fn) {
     }
   })
 }
-async function getJSON(url) {
-  const res = await fetch(url)
+async function getJSON(url, signal) {
+  const res = await fetch(url, { signal })
   if (!res.ok) throw new Error('载入比赛数据失败，HTTP ' + res.status)
   return res.json()
 }
@@ -78,8 +79,13 @@ function teamsChanged() {
   $('pendingLegend').hidden = hideFreeze
   ownTimes = state.submissions.map((s) => s.time).sort((a, b) => a - b)
   snapshotKey = null
+  $('locate').disabled = !state.team
+  updateHistory()
+  const ownSchool = state.team?.school || ''
+  if (listedSchool === ownSchool) return
+  listedSchool = ownSchool
   const schools = new Set(contest.teams.map((r) => r.school))
-  if (state.team) schools.add(state.team.school)
+  if (ownSchool) schools.add(ownSchool)
   const selected = $('school').value
   options($('school'), [
     ['', '全部学校'],
@@ -89,41 +95,40 @@ function teamsChanged() {
       .map((s) => [s, s]),
   ])
   $('school').value = schools.has(selected) ? selected : ''
-  $('locate').disabled = !state.team
-  updateHistory()
 }
 function setLoading(item) {
   const locked = Boolean(item) || !contest
   $('mode').disabled = locked
   $('openTeam').disabled = locked
-  $('archives').inert = locked
+  archives.inert = locked
   $('standings').inert = locked
   document.querySelector('.clock-panel').inert = locked
   message(item ? '正在载入 ' + item.label + '…' : '', $('loading'))
 }
 
 async function load(id) {
-  const version = ++request
+  request?.abort()
+  const controller = new AbortController()
+  request = controller
   const item = catalog.find((x) => x.id === id) || catalog[0]
-  $('archives').open = false
+  archives.open = false
   setLoading(item)
   let nextContest
   try {
-    const data = await getJSON('./data/' + item.file)
-    if (version !== request) return
+    const data = await getJSON('./data/' + item.file, controller.signal)
+    if (controller.signal.aborted) return
     nextContest = parseContest(data, item.id)
     const reference = catalog.find((entry) => entry.id === 'ccpc2026xiamen')
-    if (!referenceReveal) {
-      const raw =
-        reference.id === item.id
-          ? data
-          : await getJSON('./data/' + reference.file)
-      if (version !== request) return
-      referenceReveal = ccpcThreshold(raw)
-      if (!referenceReveal) throw new Error('未找到 CCPC26 揭晓配置。')
+    nextContest.referenceReveal = nextContest.reveal ?? reference.referenceReveal
+    // Older cached catalogs did not include the fallback CCPC26 settings.
+    if (!nextContest.referenceReveal) {
+      const raw = await getJSON('./data/' + reference.file, controller.signal)
+      if (controller.signal.aborted) return
+      nextContest.referenceReveal = ccpcThreshold(raw)
+      if (!nextContest.referenceReveal) throw new Error('未找到 CCPC26 揭晓配置。')
     }
   } catch (error) {
-    if (version !== request) return
+    if (controller.signal.aborted) return
     if (contest) $('contest').value = contest.id
     else $('title').textContent = '比赛加载失败'
     setLoading(null)
@@ -131,7 +136,7 @@ async function load(id) {
     return
   }
   contest = nextContest
-  contest.referenceReveal = referenceReveal
+  listedSchool = null
   $('contest').value = item.id
   message('')
   state = newSession(contest)
@@ -147,9 +152,15 @@ async function load(id) {
   } catch {
     message('浏览器无法保存比赛选择，请在关闭页面前导出 VP 存档。', $('storageWarning'))
   }
-  $('title').textContent = contest.title
-  $('meta').textContent =
-    `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)　·　${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`
+  $('title').replaceChildren(
+    ...contest.title.split(/(程序设计竞赛)/).map((part, i) =>
+      i % 2 ? node('span', part) : part,
+    ),
+  )
+  $('meta').replaceChildren(
+    node('span', `${contest.startAt.slice(0, 10)} ${contest.startAt.slice(11, 16)} 开赛 (UTC+8)`),
+    node('span', `${contest.duration / 60} 分钟　·　${contest.teams.length} 支队伍　·　${contest.problems.length} 道题`),
+  )
   $('seek').max = contest.duration
   $('endMark').textContent = formatTime(contest.duration).slice(0, 5)
   setLoading(null)
@@ -194,6 +205,7 @@ function tick() {
         : '开始比赛'
   $('play').disabled = done
   $('seek').value = t
+  $('seek').setAttribute('aria-valuetext', formatTime(t))
   $('progress').style.width = (100 * t) / contest.duration + '%'
   for (const button of $('speeds').children)
     button.setAttribute(
@@ -389,14 +401,25 @@ on('editSubmission', 'submit', () => {
   editor.close()
   message('', $('dialogError'))
 })
+function dismissArchives(event) {
+  if (!archives.contains(event.target)) archives.open = false
+}
+document.addEventListener('click', dismissArchives)
+document.addEventListener('focusin', dismissArchives)
+archives.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && archives.open) {
+    archives.open = false
+    archives.querySelector('summary').focus()
+  }
+})
 on('reset', 'click', () => {
-  $('archives').open = false
+  archives.open = false
   if (!confirm('重置本场比赛的时钟、队伍和全部 VP 提交？')) return
   changed(newSession(contest))
   message('当前 VP 已重置。')
 })
 on('export', 'click', () => {
-  $('archives').open = false
+  archives.open = false
   const url = URL.createObjectURL(
     new Blob([archive(state, contest.duration)], { type: 'application/json' }),
   )
@@ -407,7 +430,7 @@ on('export', 'click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 })
 on('import', 'click', () => {
-  $('archives').open = false
+  archives.open = false
   $('file').click()
 })
 on('file', 'change', async () => {
@@ -417,7 +440,7 @@ on('file', 'change', async () => {
   if (file.size > 4 * 1024 * 1024) throw new Error('存档超过 4 MiB。')
   const version = request
   const text = await file.text()
-  if (version !== request || $('archives').inert) return
+  if (version !== request || archives.inert) return
   const next = readSession(text, contest)
   if (!confirm('使用此存档替换当前比赛的 VP 进度和本队记录？')) return
   changed(next)
@@ -451,7 +474,11 @@ try {
     selected = localStorage.getItem('xcpc-vp:selected')
   } catch {}
   await load(selected)
-  setInterval(tick, 200)
+  const refresh = () => {
+    if (!document.hidden && state?.clock.running) tick()
+  }
+  document.addEventListener('visibilitychange', refresh)
+  setInterval(refresh, 200)
 } catch (error) {
   $('title').textContent = '比赛加载失败'
   message('无法载入比赛目录，请刷新页面重试。')

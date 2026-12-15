@@ -55,6 +55,21 @@ try {
     )
     assert.equal(await value('clock'), '00:00:00')
     assert.equal(await page.locator('#rows tr').count(), 25)
+    const summary = el('archives').locator('summary')
+    await summary.click()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Escape')
+    assert(await summary.evaluate((node) => document.activeElement === node))
+    assert(await el('export').isHidden())
+    await summary.click()
+    await el('title').click({ position: { x: 4, y: 4 } })
+    assert(await el('export').isHidden())
+    if (width === 390) {
+      for (const button of await el('speeds').locator('button').all()) {
+        const box = await button.boundingBox()
+        assert(box.width >= 40 && box.height >= 40)
+      }
+    }
     const wenkaiFiles = await page.evaluate(async () => {
       await document.fonts.ready
       return performance.getEntriesByType('resource')
@@ -320,6 +335,16 @@ try {
     assert.equal(await el('mode').inputValue(), 'icpc')
     await el('mode').selectOption('ccpc')
     assert.equal(await el('columns').locator('th').nth(5).innerText(), '?')
+    await page.reload()
+    await page.waitForFunction(() => !document.querySelector('#openTeam').disabled)
+    assert.equal(await el('mode').inputValue(), 'ccpc')
+    assert.equal(await el('columns').locator('th').nth(5).innerText(), '?')
+    const contests = await page.evaluate(() =>
+      performance.getEntriesByType('resource')
+        .filter((entry) => entry.name.endsWith('.srk.json'))
+        .map((entry) => entry.name.split('/').pop()),
+    )
+    assert.deepEqual(contests, ['icpc2026shenyang.srk.json'])
     assert.equal(await el('columns').locator('[title]').count(), 0)
     await el('seek').focus()
     await el('seek').press('End')
