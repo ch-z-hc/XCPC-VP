@@ -34,6 +34,13 @@
   font-family: var(--site-fonts), 'LXGW WenKai', 'Microsoft YaHei', sans-serif;
   color: var(--ink);
   background: white;
+  --desktop-zoom: 1;
+}
+@media screen and (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  :root {
+    --desktop-zoom: 1.5;
+    zoom: var(--desktop-zoom);
+  }
 }
 * {
   box-sizing: border-box;
@@ -545,8 +552,8 @@ th[title] {
   border-radius: 6px;
 }
 dialog {
-  width: min(460px, 94vw);
-  max-height: 90dvh;
+  width: min(460px, calc(94vw / var(--desktop-zoom, 1)));
+  max-height: calc(90dvh / var(--desktop-zoom, 1));
   padding: 22px;
   border: 1px solid #ccd6df;
   border-radius: 4px;
