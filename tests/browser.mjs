@@ -47,7 +47,7 @@ try {
     )
     assert.equal(
       await el('contest').locator('optgroup[label="ICPC"] option').count(),
-      9,
+      10,
     )
     assert.equal(
       await el('contest').locator('optgroup[label="CCPC"] option').count(),
@@ -307,17 +307,20 @@ try {
     await click('openTeam')
     assert.equal(await el('history').locator('li').count(), 3)
     await page.getByRole('button', { name: '关闭', exact: true }).click()
-    await el('contest').selectOption('icpc2026shanghai')
-    await page.waitForFunction(() =>
-      document.querySelector('#rangeText').textContent.includes('390'),
-    )
-    assert.equal(await value('clock'), '00:00:00')
-    assert.equal(await el('mode').inputValue(), 'icpc')
-    assert.equal(await el('columns').locator('th').last().innerText(), 'M')
-    await jump('04:00:00')
-    assert.equal(await value('phase'), '封榜中')
-    await jump('05:00:00')
-    assert.equal(await value('phase'), '已结束')
+    for (const [id, teams] of [
+      ['icpc2026nanchang', 417],
+      ['icpc2026shanghai', 390],
+    ]) {
+      await el('contest').selectOption(id)
+      await el('rangeText').filter({ hasText: `共 ${teams} 支` }).waitFor()
+      assert.equal(await value('clock'), '00:00:00')
+      assert.equal(await el('mode').inputValue(), 'icpc')
+      assert.equal(await el('columns').locator('th').last().innerText(), 'M')
+      await jump('04:00:00')
+      assert.equal(await value('phase'), '封榜中')
+      await jump('05:00:00')
+      assert.equal(await value('phase'), '已结束')
+    }
     await el('contest').selectOption('icpc2026shenyang')
     await page
       .waitForFunction(() =>

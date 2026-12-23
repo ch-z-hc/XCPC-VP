@@ -58,9 +58,11 @@ for (const entry of JSON.parse(read('catalog.json'))) {
             actual.cells[j].accepted,
             first.length ? Math.min(...first) : null,
           )
-          if (accepted)
-            assert.equal(Math.floor(actual.cells[j].accepted), seconds(s.time))
-          if (accepted) assert.equal(actual.cells[j].wrong, s.tries - 1)
+          if (accepted) {
+            const time = actual.cells[j].accepted
+            assert.equal(s.time[1] === 's' ? Math.floor(time) : time, seconds(s.time))
+            assert.equal(actual.cells[j].wrong, s.tries - 1)
+          }
         })
       })
       assert.equal(
@@ -74,6 +76,7 @@ for (const entry of JSON.parse(read('catalog.json'))) {
       }
       if (entry.id === 'icpc2026shenyang') assert.equal(officialCount, 401)
       if (entry.id === 'icpc2026shanghai') assert.equal(officialCount, 361)
+      if (entry.id === 'icpc2026nanchang') assert.equal(officialCount, 397)
       assert.ok(
         scoreboard(contest, 0, {}).every(
           (r) =>

@@ -25,6 +25,15 @@
     "source": "https://rl.algoux.cn/ranklist/ccpc2026jingzhou"
   },
   {
+    "id": "icpc2026nanchang",
+    "label": "ICPC 2026 南昌站",
+    "format": "ICPC",
+    "file": "icpc2026nanchang.srk.json",
+    "url": "https://raw.githubusercontent.com/algoux/srk-collection/a9f7b7fcc0492cc33210ba9d0bd5785943694eae/official/icpc/icpc2026/icpc2026nanchang.srk.json",
+    "sha256": "9cfa648c88ab768ce97f0414832880cc877c4261ec03b66bbf6277a05e0f4cab",
+    "source": "https://rl.algoux.cn/ranklist/icpc2026nanchang"
+  },
+  {
     "id": "icpc2026shanghai",
     "label": "ICPC 2026 上海站",
     "format": "ICPC",
