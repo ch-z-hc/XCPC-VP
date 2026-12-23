@@ -25,7 +25,7 @@ npm run test:browser
 
 | 路径 | 用途 |
 | --- | --- |
-| `public/index.html`、`public/style.css` | 桌面与手机榜单、比赛时钟、队伍面板 |
+| `public/index.html`、`public/style.css`、`public/project-nav.css` | 桌面与手机榜单、顶栏导航、比赛时钟、提交录入与修改弹窗 |
 | `public/js/contest-parser.js`、`contest-clock.js` | SRK 解析、时间换算、时钟命令 |
 | `public/js/scoreboard-engine.js`、`reveal-engine.js`、`freeze-engine.js` | 独立计分、排名、匿名与封榜 |
 | `public/js/submission-manager.js`、`persistence.js` | 本队提交的增删改、导入验证与去重 |
@@ -38,7 +38,7 @@ npm run test:browser
 
 比赛目录记录了下载地址及 SHA-256，运行 `npm run data` 可重新下载原始 SRK 数据。
 
-界面英文和数字使用 Maple Mono，中文使用霞鹜文楷，字体许可见 `public/fonts/`。界面与默认比赛共用一份 WOFF2 字体，其他内置比赛只补充缺少的字形，新比赛与自定义队名用到的其余字形按需加载。更新比赛数据后，可运行以下命令重新分片（使用霞鹜文楷 1.530，需安装 fontTools 和 Brotli）：
+界面英文和数字使用 Maple Mono，中文使用霞鹜文楷，字体许可见 `public/fonts/`。界面与默认比赛共用一份 WOFF2 字体，其他内置比赛只补充缺少的字形，新比赛以及搜索或存档中的其余字形按需加载。更新比赛数据后，可运行以下命令重新分片（使用霞鹜文楷 1.530，需安装 fontTools 和 Brotli）：
 
 ```sh
 python3 scripts/build-wenkai.py /path/to/LXGWWenKai-Regular.ttf
